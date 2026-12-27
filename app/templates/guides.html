@@ -1,0 +1,180 @@
+{% extends "base.html" %}
+{% block title %}India Land Buying Guides, Checklist &amp; Unit Converter — BhoomiMitra{% endblock %}
+
+{% block content %}
+<section class="bg-white border-b border-slate-200">
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10">
+    <span class="text-xs font-bold uppercase tracking-wider text-emerald-700">Buyer Education &amp; Utilities</span>
+    <h1 class="text-3xl font-extrabold text-slate-900 mt-1">Land Buying Guides, Due-Diligence Checklist &amp; Indian Area Calculator</h1>
+    <p class="text-sm sm:text-base text-slate-600 mt-2 max-w-3xl">
+      Everything you need to evaluate a parcel before paying a token advance: convert Guntha/Cent/Acre/Bigha, estimate state-wise stamp duty, and verify every legal document.
+    </p>
+  </div>
+</section>
+
+<section class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 space-y-12">
+  <!-- Tools Row: Unit & Stamp Duty Calculator + Interactive Checklist -->
+  <div class="grid grid-cols-1 lg:grid-cols-12 gap-8">
+    <!-- Indian Land Area & Stamp Duty Calculator -->
+    <div class="lg:col-span-6 bg-white rounded-3xl border border-slate-200 p-6 sm:p-7 shadow-sm">
+      <div class="mb-5">
+        <span class="text-xs font-bold uppercase tracking-wider text-emerald-700">Interactive Calculator</span>
+        <h2 class="text-xl font-extrabold text-slate-900 mt-1">Indian Land Unit &amp; Stamp Duty Estimator</h2>
+      </div>
+
+      <form
+        hx-post="/partials/tools/convert"
+        hx-target="#converter-output"
+        hx-trigger="submit, change"
+        class="grid grid-cols-1 sm:grid-cols-2 gap-3.5"
+      >
+        <div>
+          <label class="block text-xs font-bold text-slate-700 mb-1">Area Value</label>
+          <input type="number" step="any" min="0.01" name="value" value="2" required class="w-full rounded-xl border border-slate-300 px-3.5 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-600" />
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-slate-700 mb-1">Source Unit</label>
+          <select name="from_unit" class="w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-600">
+            {% for key, pair in units.items() %}
+              <option value="{{ key }}" {% if key == 'guntha' %}selected{% endif %}>{{ pair[0] }}</option>
+            {% endfor %}
+          </select>
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-slate-700 mb-1">Rate per sq.ft (₹, optional)</label>
+          <input type="number" step="50" min="0" name="price_per_sqft" value="3100" placeholder="e.g. 3100" class="w-full rounded-xl border border-slate-300 px-3.5 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-600" />
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-slate-700 mb-1">State (for Stamp Duty)</label>
+          <select name="state" class="w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-600">
+            {% for st in stamp_states %}
+              <option value="{{ st }}" {% if st == 'Maharashtra' %}selected{% endif %}>{{ st }}</option>
+            {% endfor %}
+          </select>
+        </div>
+        <div class="sm:col-span-2">
+          <button type="submit" class="w-full py-2.5 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white font-bold text-sm transition">
+            Calculate Area &amp; Closing Cost
+          </button>
+        </div>
+      </form>
+
+      <div id="converter-output" class="mt-6">
+        {% include "partials/converter_result.html" %}
+      </div>
+    </div>
+
+    <!-- Interactive 7-Step Legal Due-Diligence Checklist -->
+    <div class="lg:col-span-6 bg-white rounded-3xl border border-slate-200 p-6 sm:p-7 shadow-sm">
+      <div class="flex items-start justify-between gap-3 mb-4">
+        <div>
+          <span class="text-xs font-bold uppercase tracking-wider text-amber-700">Before You Pay Token Money</span>
+          <h2 class="text-xl font-extrabold text-slate-900 mt-1">7-Step Land Due-Diligence Tracker</h2>
+        </div>
+        <span id="checklist-badge" class="text-xs font-extrabold px-3 py-1 rounded-full bg-emerald-100 text-emerald-800 shrink-0">0 / {{ checklist_items | length }} Done</span>
+      </div>
+
+      <div class="w-full h-2.5 bg-slate-100 rounded-full overflow-hidden mb-5">
+        <div id="checklist-bar" class="h-full bg-emerald-600 rounded-full transition-all duration-300" style="width: 0%"></div>
+      </div>
+
+      <div class="space-y-2.5" id="checklist-container">
+        {% for item in checklist_items %}
+          <label class="flex items-start gap-3 p-3.5 rounded-2xl border border-slate-200 hover:border-emerald-300 cursor-pointer transition bg-slate-50/50">
+            <input
+              type="checkbox"
+              data-check-id="{{ item.id }}"
+              onchange="updateChecklist()"
+              class="mt-1 w-4 h-4 rounded text-emerald-700 focus:ring-emerald-600"
+            />
+            <div>
+              <div class="text-sm font-bold text-slate-900">{{ item.title }}</div>
+              <div class="text-xs text-slate-600 mt-0.5">{{ item.detail }}</div>
+            </div>
+          </label>
+        {% endfor %}
+      </div>
+
+      <div class="mt-4 flex items-center justify-between text-xs">
+        <span class="text-slate-500">Progress saves automatically in your browser.</span>
+        <button type="button" onclick="resetChecklist()" class="font-bold text-slate-600 hover:text-slate-900 underline">Reset</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Knowledge Base Articles -->
+  <div>
+    <div class="mb-6">
+      <span class="text-xs font-bold uppercase tracking-wider text-emerald-700">Knowledge Base</span>
+      <h2 class="text-2xl font-extrabold text-slate-900 mt-1">Essential India Land Buying Guides</h2>
+    </div>
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+      {% for g in guides %}
+        <article class="bg-white rounded-3xl border border-slate-200 p-6 shadow-sm flex flex-col justify-between">
+          <div>
+            <div class="flex items-center justify-between gap-2 mb-3">
+              <span class="text-xs font-bold px-2.5 py-1 rounded-full bg-emerald-50 text-emerald-800 border border-emerald-200">{{ g.category }}</span>
+              <span class="text-xs font-medium text-slate-500">{{ g.read_minutes }} min read • {{ g.state_scope }}</span>
+            </div>
+            <h3 class="text-lg font-extrabold text-slate-900 leading-snug">{{ g.title }}</h3>
+            <p class="text-sm text-slate-600 mt-2 leading-relaxed">{{ g.summary }}</p>
+
+            <div class="mt-4">
+              <h4 class="text-xs font-bold uppercase tracking-wider text-emerald-800 mb-2">What to Verify</h4>
+              <ul class="space-y-1.5 text-xs sm:text-sm text-slate-700">
+                {% for pt in g.key_points %}
+                  <li class="flex items-start gap-2"><span class="text-emerald-600 font-bold">✓</span><span>{{ pt }}</span></li>
+                {% endfor %}
+              </ul>
+            </div>
+
+            <div class="mt-4 bg-rose-50/70 border border-rose-200/80 rounded-2xl p-3.5">
+              <h4 class="text-xs font-bold uppercase tracking-wider text-rose-800 mb-1.5">Red Flags to Walk Away From</h4>
+              <ul class="space-y-1 text-xs text-rose-900">
+                {% for rf in g.red_flags %}
+                  <li class="flex items-start gap-1.5"><span class="font-bold">!</span><span>{{ rf }}</span></li>
+                {% endfor %}
+              </ul>
+            </div>
+          </div>
+        </article>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+
+<script>
+  const STORAGE_KEY = 'bhoomimitra_checklist_v1';
+  function loadChecklist() {
+    let saved = {};
+    try { saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}'); } catch (e) {}
+    document.querySelectorAll('[data-check-id]').forEach(cb => {
+      cb.checked = Boolean(saved[cb.dataset.checkId]);
+    });
+    renderChecklistProgress();
+  }
+  function updateChecklist() {
+    const state = {};
+    document.querySelectorAll('[data-check-id]').forEach(cb => {
+      state[cb.dataset.checkId] = cb.checked;
+    });
+    try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {}
+    renderChecklistProgress();
+  }
+  function renderChecklistProgress() {
+    const boxes = Array.from(document.querySelectorAll('[data-check-id]'));
+    const done = boxes.filter(b => b.checked).length;
+    const pct = boxes.length ? Math.round((done / boxes.length) * 100) : 0;
+    const badge = document.getElementById('checklist-badge');
+    const bar = document.getElementById('checklist-bar');
+    if (badge) badge.textContent = `${done} / ${boxes.length} Done`;
+    if (bar) bar.style.width = `${pct}%`;
+  }
+  function resetChecklist() {
+    try { localStorage.removeItem(STORAGE_KEY); } catch (e) {}
+    document.querySelectorAll('[data-check-id]').forEach(cb => cb.checked = false);
+    renderChecklistProgress();
+  }
+  loadChecklist();
+</script>
+{% endblock %}

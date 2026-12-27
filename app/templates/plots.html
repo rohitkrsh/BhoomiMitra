@@ -1,0 +1,164 @@
+{% extends "base.html" %}
+{% block title %}Verified Land Plots &amp; Interactive Map — BhoomiMitra{% endblock %}
+
+{% block head_extra %}
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+{% endblock %}
+
+{% block content %}
+<section class="bg-white border-b border-slate-200">
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-9">
+    <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+      <div>
+        <span class="text-xs font-bold uppercase tracking-wider text-emerald-700">Title-Screened Marketplace</span>
+        <h1 class="text-3xl font-extrabold text-slate-900 mt-1">Explore Verified Land Plots &amp; Corridor Map</h1>
+        <p class="text-sm sm:text-base text-slate-600 mt-1.5 max-w-2xl">
+          Filter by state, land category, budget, or keyword. Both the interactive map pins and plot cards update live.
+        </p>
+      </div>
+      <a href="/documents" class="shrink-0 inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-900 text-xs font-bold hover:bg-emerald-100 transition">
+        Have your own 7/12 or EC PDF? Scan it →
+      </a>
+    </div>
+
+    <!-- Live HTMX Filter Bar -->
+    <form
+      hx-get="/partials/plots"
+      hx-target="#plots-grid"
+      hx-trigger="change, keyup changed delay:300ms from:#plot-search"
+      hx-indicator="#plots-loading"
+      class="mt-6 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3 bg-slate-50 p-4 rounded-2xl border border-slate-200"
+    >
+      <div class="lg:col-span-2">
+        <label for="plot-search" class="block text-xs font-bold text-slate-600 mb-1">Search City, Locality or Keyword</label>
+        <input
+          id="plot-search"
+          type="text"
+          name="q"
+          value="{{ search_query }}"
+          placeholder="e.g. Pune, Devanahalli, HMDA, Corner, Karjat..."
+          class="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-600"
+        />
+      </div>
+      <div>
+        <label class="block text-xs font-bold text-slate-600 mb-1">State</label>
+        <select name="state" class="w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-600">
+          <option value="">All States</option>
+          {% for s in states %}
+            <option value="{{ s }}" {% if selected_state == s %}selected{% endif %}>{{ s }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div>
+        <label class="block text-xs font-bold text-slate-600 mb-1">Land Type</label>
+        <select name="land_type" class="w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-600">
+          <option value="">All Categories</option>
+          {% for lt in land_types %}
+            <option value="{{ lt }}" {% if selected_land_type == lt %}selected{% endif %}>{{ lt }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div>
+        <label class="block text-xs font-bold text-slate-600 mb-1">Max Budget</label>
+        <select name="max_budget_lakhs" class="w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-600">
+          <option value="">Any Budget</option>
+          <option value="50" {% if selected_budget == '50' %}selected{% endif %}>Up to ₹50 Lakh</option>
+          <option value="75" {% if selected_budget == '75' %}selected{% endif %}>Up to ₹75 Lakh</option>
+          <option value="100" {% if selected_budget == '100' %}selected{% endif %}>Up to ₹1 Crore</option>
+          <option value="150" {% if selected_budget == '150' %}selected{% endif %}>Up to ₹1.5 Crore</option>
+          <option value="250" {% if selected_budget == '250' %}selected{% endif %}>Up to ₹2.5 Crore</option>
+        </select>
+      </div>
+    </form>
+
+    <div id="plots-loading" class="htmx-indicator mt-3 items-center gap-2 text-xs font-semibold text-emerald-700">
+      <span class="w-2 h-2 rounded-full bg-emerald-600 animate-ping"></span>
+      Updating verified plots &amp; map pins...
+    </div>
+  </div>
+</section>
+
+<!-- Interactive Leaflet Map -->
+<section class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-8">
+  <div class="bg-white rounded-3xl border border-slate-200 shadow-sm overflow-hidden">
+    <div class="px-5 py-3.5 border-b border-slate-100 flex items-center justify-between gap-2">
+      <div class="flex items-center gap-2">
+        <span class="w-2.5 h-2.5 rounded-full bg-emerald-600"></span>
+        <h2 class="text-sm font-extrabold text-slate-900">Interactive India Verified Land Map</h2>
+      </div>
+      <span id="map-pin-count" class="text-xs font-bold text-emerald-700">{{ plots | length }} pins displayed</span>
+    </div>
+    <div id="plots-leaflet-map" class="w-full h-[360px] sm:h-[410px] z-10"></div>
+  </div>
+</section>
+
+<!-- Filtered Plot Cards -->
+<section class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+  <div id="plots-grid">
+    {% include "partials/plot_cards.html" %}
+  </div>
+</section>
+
+<script>
+  let bmMap = null;
+  let bmMarkersLayer = null;
+
+  function initPlotsMap(initialData) {
+    const mapEl = document.getElementById('plots-leaflet-map');
+    if (!mapEl || typeof L === 'undefined') return;
+
+    bmMap = L.map('plots-leaflet-map', { scrollWheelZoom: false }).setView([20.5937, 78.9629], 5);
+    L.tileLayer('https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png', {
+      maxZoom: 19,
+      attribution: '&copy; OpenStreetMap &copy; CARTO'
+    }).addTo(bmMap);
+
+    bmMarkersLayer = L.layerGroup().addTo(bmMap);
+    window.updatePlotsMap(initialData);
+  }
+
+  window.updatePlotsMap = function(markers) {
+    if (!bmMap || !bmMarkersLayer) return;
+    bmMarkersLayer.clearLayers();
+    const countEl = document.getElementById('map-pin-count');
+    if (countEl) countEl.textContent = `${markers.length} pin${markers.length === 1 ? '' : 's'} displayed`;
+
+    const bounds = [];
+    markers.forEach(p => {
+      if (typeof p.lat !== 'number' || typeof p.lng !== 'number') return;
+      bounds.push([p.lat, p.lng]);
+
+      const markerIcon = L.divIcon({
+        className: 'bm-price-pin',
+        html: `<div style="background:#9a3412;color:#fffdf9;font-weight:800;font-size:11px;padding:4px 9px;border-radius:999px;border:2px solid #fffdf9;box-shadow:0 3px 10px rgba(28,25,23,0.28);white-space:nowrap;">${p.price_formatted}</div>`,
+        iconSize: [88, 26],
+        iconAnchor: [44, 13]
+      });
+
+      const popupHtml = `
+        <div style="min-width:210px;font-family:Plus Jakarta Sans,sans-serif;">
+          <div style="font-size:10px;font-weight:700;color:#3f6212;text-transform:uppercase;">${p.land_type} • Score ${p.verified_score}/100</div>
+          <div style="font-size:13px;font-weight:800;color:#1c1917;margin:3px 0;">${p.title}</div>
+          <div style="font-size:11px;color:#575047;">${p.locality}, ${p.city}</div>
+          <div style="font-size:12px;font-weight:800;color:#9a3412;margin-top:6px;">${p.price_formatted} • ${p.area_display}</div>
+          <a href="/plots/${p.id}" style="display:inline-block;margin-top:8px;padding:5px 10px;background:#1c1917;color:#fff;font-size:11px;font-weight:700;border-radius:8px;text-decoration:none;">Inspect Legal Docket →</a>
+        </div>
+      `;
+      L.marker([p.lat, p.lng], { icon: markerIcon }).bindPopup(popupHtml).addTo(bmMarkersLayer);
+    });
+
+    if (bounds.length === 1) {
+      bmMap.setView(bounds[0], 11);
+    } else if (bounds.length > 1) {
+      bmMap.fitBounds(bounds, { padding: [40, 40], maxZoom: 11 });
+    } else {
+      bmMap.setView([20.5937, 78.9629], 5);
+    }
+  };
+
+  document.addEventListener('DOMContentLoaded', function() {
+    initPlotsMap({{ plots_map_json | safe }});
+  });
+</script>
+{% endblock %}

@@ -1,0 +1,45 @@
+<div class="space-y-4 animate-fade-in">
+  <div class="bg-slate-50 rounded-2xl p-4 border border-slate-200">
+    <div class="text-xs font-bold text-slate-500 uppercase tracking-wider mb-2.5">
+      Equivalent Area for {{ conversion.input_value }} {{ conversion.from_label }}
+    </div>
+    <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
+      {% for item in conversion.conversions %}
+        <div class="bg-white rounded-xl p-2.5 border border-slate-200/80">
+          <div class="text-[10px] font-bold text-slate-400 uppercase truncate">{{ item.key }}</div>
+          <div class="text-sm font-extrabold text-slate-900">{{ item.value }}</div>
+          <div class="text-[10px] text-slate-500 truncate">{{ item.label }}</div>
+        </div>
+      {% endfor %}
+    </div>
+  </div>
+
+  {% if conversion.cost_breakdown %}
+    {% set cb = conversion.cost_breakdown %}
+    <div class="bg-emerald-900 text-white rounded-2xl p-5">
+      <div class="flex items-center justify-between mb-3">
+        <span class="text-xs font-bold uppercase tracking-wider text-emerald-300">Estimated Landed Cost — {{ cb.state }}</span>
+        <span class="text-lg font-extrabold">{{ cb.total_cost_formatted }}</span>
+      </div>
+      <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5 text-xs">
+        <div class="bg-white/10 rounded-xl p-2.5">
+          <div class="text-emerald-200">Base Land Value</div>
+          <div class="font-bold text-sm mt-0.5">{{ cb.base_price_formatted }}</div>
+        </div>
+        <div class="bg-white/10 rounded-xl p-2.5">
+          <div class="text-emerald-200">Stamp Duty ({{ cb.stamp_pct }}%)</div>
+          <div class="font-bold text-sm mt-0.5">{{ cb.stamp_duty_formatted }}</div>
+        </div>
+        <div class="bg-white/10 rounded-xl p-2.5">
+          <div class="text-emerald-200">Registration ({{ cb.reg_pct }}%)</div>
+          <div class="font-bold text-sm mt-0.5">{{ cb.reg_fee_formatted }}</div>
+        </div>
+        <div class="bg-white/10 rounded-xl p-2.5">
+          <div class="text-emerald-200">Advocate &amp; Survey</div>
+          <div class="font-bold text-sm mt-0.5">{{ cb.legal_fee_formatted }}</div>
+        </div>
+      </div>
+      <p class="mt-3 text-[11px] text-emerald-200">{{ cb.note }}</p>
+    </div>
+  {% endif %}
+</div>

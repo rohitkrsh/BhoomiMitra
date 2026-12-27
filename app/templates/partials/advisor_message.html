@@ -1,0 +1,80 @@
+<div class="space-y-4 animate-fade-in">
+  <!-- User Bubble -->
+  <div class="flex justify-end">
+    <div class="max-w-[85%] bg-slate-900 text-white rounded-2xl rounded-tr-sm px-4 py-3 text-sm shadow-sm">
+      {{ reply.query }}
+    </div>
+  </div>
+
+  <!-- AI Advisor Response Card -->
+  <div class="bg-white border border-emerald-200 rounded-2xl rounded-tl-sm p-5 shadow-sm space-y-4">
+    <div class="flex flex-wrap items-center justify-between gap-2">
+      <div class="flex items-center gap-2">
+        <span class="w-6 h-6 rounded-lg bg-emerald-700 text-white text-[11px] font-extrabold flex items-center justify-center">AI</span>
+        <span class="text-xs font-extrabold text-emerald-900">BhoomiMitra Advisor</span>
+      </div>
+      <div class="flex flex-wrap gap-1.5">
+        {% if reply.detected_state %}
+          <span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-800 border border-emerald-200">{{ reply.detected_state }}</span>
+        {% endif %}
+        {% if reply.detected_land_type %}
+          <span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-amber-50 text-amber-800 border border-amber-200">{{ reply.detected_land_type }}</span>
+        {% endif %}
+        {% if reply.detected_budget_formatted %}
+          <span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-sky-50 text-sky-800 border border-sky-200">Budget: {{ reply.detected_budget_formatted }}</span>
+        {% endif %}
+      </div>
+    </div>
+
+    <p class="text-sm text-slate-700 leading-relaxed">{{ reply.summary | md_bold }}</p>
+
+    <!-- Legal Checks -->
+    <div class="bg-emerald-50/70 rounded-xl p-3.5 border border-emerald-100">
+      <h4 class="text-[11px] font-extrabold uppercase tracking-wider text-emerald-900 mb-2">Priority Legal Due-Diligence Checks</h4>
+      <ul class="space-y-1.5 text-xs text-slate-700">
+        {% for chk in reply.legal_checks %}
+          <li class="flex items-start gap-2"><span class="text-emerald-600 font-bold">✓</span><span>{{ chk }}</span></li>
+        {% endfor %}
+      </ul>
+    </div>
+
+    <!-- Recommended Plots -->
+    {% if reply.recommended_plots %}
+      <div>
+        <h4 class="text-[11px] font-extrabold uppercase tracking-wider text-slate-500 mb-2">Matching Verified Plots</h4>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+          {% for p in reply.recommended_plots %}
+            <a href="/plots/{{ p.id }}" class="block p-3 rounded-xl border border-slate-200 hover:border-emerald-400 hover:bg-emerald-50/30 transition">
+              <div class="text-xs font-extrabold text-slate-900 line-clamp-1">{{ p.title }}</div>
+              <div class="text-[11px] text-slate-500 mt-0.5">{{ p.city }}, {{ p.state }} • {{ p.area_display }}</div>
+              <div class="mt-1.5 flex items-center justify-between">
+                <span class="text-xs font-extrabold text-emerald-700">{{ p.price_inr | inr }}</span>
+                <span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-slate-100 text-slate-700">Score {{ p.verified_score }}</span>
+              </div>
+            </a>
+          {% endfor %}
+        </div>
+      </div>
+    {% endif %}
+
+    <!-- Recommended Human Advisors -->
+    {% if reply.recommended_agents %}
+      <div>
+        <h4 class="text-[11px] font-extrabold uppercase tracking-wider text-slate-500 mb-2">Matched Local Human Advisors</h4>
+        <div class="flex flex-wrap gap-2">
+          {% for a in reply.recommended_agents %}
+            <a href="/agents#book-consultation" class="inline-flex items-center gap-2 px-3 py-2 rounded-xl bg-slate-50 hover:bg-emerald-50 border border-slate-200 text-xs transition">
+              <span class="w-6 h-6 rounded-lg bg-emerald-700 text-white font-bold flex items-center justify-center text-[10px]">{{ a.avatar_initials }}</span>
+              <span><strong class="text-slate-900">{{ a.name }}</strong> <span class="text-slate-500">({{ a.city }})</span></span>
+            </a>
+          {% endfor %}
+        </div>
+      </div>
+    {% endif %}
+
+    <div class="text-[10px] text-slate-400 pt-1 border-t border-slate-100 flex items-center justify-between">
+      <span>Engine: {{ reply.powered_by }}</span>
+      <a href="/guides" class="text-emerald-700 font-bold hover:underline">Run Stamp Duty Calculator →</a>
+    </div>
+  </div>
+</div>

@@ -1,0 +1,95 @@
+{% extends "base.html" %}
+{% block title %}Buyer Dashboard — BhoomiMitra{% endblock %}
+
+{% block content %}
+<section class="bg-white border-b border-slate-200">
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+    <div>
+      <span class="text-xs font-bold uppercase tracking-wider text-emerald-700">Buyer Workspace</span>
+      <h1 class="text-3xl font-extrabold text-slate-900 mt-1">Welcome back, {{ current_user.name }}</h1>
+      <p class="text-sm text-slate-600 mt-1">Track your shortlisted verified plots, booked human-agent consultations, and PDF legal document scans.</p>
+    </div>
+    <div class="flex flex-wrap gap-2.5">
+      <a href="/plots" class="px-4 py-2.5 rounded-xl border border-slate-200 text-xs font-bold text-slate-700 hover:bg-slate-50">Browse Plots &amp; Map</a>
+      <a href="/documents" class="px-4 py-2.5 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-bold shadow-sm">Scan a Land PDF</a>
+    </div>
+  </div>
+</section>
+
+<section class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-10">
+  <!-- Shortlisted Plots -->
+  <div>
+    <div class="flex items-center justify-between mb-4">
+      <h2 class="text-xl font-extrabold text-slate-900">Your Shortlisted Plots ({{ saved_plots | length }})</h2>
+      <a href="/plots" class="text-xs font-bold text-emerald-700 hover:underline">Explore more →</a>
+    </div>
+    {% if saved_plots %}
+      {% with plots=saved_plots %}
+        {% include "partials/plot_cards.html" %}
+      {% endwith %}
+    {% else %}
+      <div class="bg-white rounded-3xl border border-slate-200 p-8 text-center">
+        <p class="text-sm font-bold text-slate-800">No plots shortlisted yet.</p>
+        <p class="text-xs text-slate-500 mt-1">Click “Shortlist” on any verified plot to compare options side-by-side here.</p>
+        <a href="/plots" class="mt-4 inline-block px-4 py-2 rounded-xl bg-emerald-700 text-white text-xs font-bold">Explore Verified Plots</a>
+      </div>
+    {% endif %}
+  </div>
+
+  <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
+    <!-- Consultations -->
+    <div class="bg-white rounded-3xl border border-slate-200 p-6 shadow-sm">
+      <div class="flex items-center justify-between mb-4">
+        <h2 class="text-lg font-extrabold text-slate-900">Your Advisory Consultations</h2>
+        <a href="/agents#book-consultation" class="text-xs font-bold text-emerald-700 hover:underline">Book New Call</a>
+      </div>
+      {% if consultations %}
+        <div class="space-y-3">
+          {% for c in consultations %}
+            <div class="rounded-2xl border border-slate-200 p-4 bg-slate-50/60">
+              <div class="flex items-center justify-between gap-2">
+                <span class="text-xs font-extrabold text-slate-900">{{ c.plot_title or (c.land_type ~ ' • ' ~ (c.preferred_city or 'India')) }}</span>
+                <span class="text-[11px] font-bold px-2.5 py-0.5 rounded-full {% if c.status == 'Completed' %}bg-emerald-100 text-emerald-800{% elif c.status == 'Scheduled' %}bg-sky-100 text-sky-800{% else %}bg-amber-100 text-amber-800{% endif %}">{{ c.status }}</span>
+              </div>
+              <div class="text-xs text-slate-600 mt-1">Advisor: <strong>{{ c.agent_name or 'Regional Advisory Desk' }}</strong> • {{ c.budget_range }}</div>
+              {% if c.message %}
+                <p class="text-xs text-slate-500 mt-1.5">{{ c.message }}</p>
+              {% endif %}
+            </div>
+          {% endfor %}
+        </div>
+      {% else %}
+        <p class="text-xs text-slate-500">You haven't booked a consultation yet. Pick any RERA human advisor or plot to schedule a free call.</p>
+      {% endif %}
+    </div>
+
+    <!-- Document Scans -->
+    <div class="bg-white rounded-3xl border border-slate-200 p-6 shadow-sm">
+      <div class="flex items-center justify-between mb-4">
+        <h2 class="text-lg font-extrabold text-slate-900">Recent Land Document Scans</h2>
+        <a href="/documents" class="text-xs font-bold text-emerald-700 hover:underline">Analyze New PDF →</a>
+      </div>
+      {% if doc_scans %}
+        <div class="space-y-3">
+          {% for scan in doc_scans %}
+            <div class="rounded-2xl border border-slate-200 p-4 bg-slate-50/60 flex items-center justify-between gap-3">
+              <div>
+                <div class="text-xs font-extrabold text-slate-900">{{ scan.filename }}</div>
+                <div class="text-[11px] text-slate-500 mt-0.5">{{ scan.doc_type }} • {{ scan.page_count }} pg</div>
+              </div>
+              <div class="text-right shrink-0">
+                <div class="text-sm font-extrabold {% if scan.safety_score >= 75 %}text-emerald-700{% elif scan.safety_score >= 55 %}text-amber-700{% else %}text-rose-700{% endif %}">
+                  {{ scan.safety_score }}/100
+                </div>
+                <div class="text-[10px] font-bold text-slate-500">{{ scan.risk_level }}</div>
+              </div>
+            </div>
+          {% endfor %}
+        </div>
+      {% else %}
+        <p class="text-xs text-slate-500">Upload a 7/12 Utara, Encumbrance Certificate (EC), Patta, or Sale Deed PDF to check for legal red flags.</p>
+      {% endif %}
+    </div>
+  </div>
+</section>
+{% endblock %}

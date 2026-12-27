@@ -1,0 +1,39 @@
+<tr id="consultation-row-{{ c.id }}" class="hover:bg-slate-50/70 transition">
+  <td class="py-3.5 px-4 align-top">
+    <div class="font-bold text-slate-900">{{ c.buyer_name }}</div>
+    <div class="text-xs text-slate-500">{{ c.buyer_phone }}</div>
+    {% if c.buyer_email %}
+      <div class="text-[11px] text-slate-400">{{ c.buyer_email }}</div>
+    {% endif %}
+  </td>
+  <td class="py-3.5 px-4 align-top">
+    <div class="text-xs font-bold text-slate-800">{{ c.land_type or 'Land Inquiry' }}</div>
+    <div class="text-xs text-slate-500">{{ c.preferred_city or 'Any City' }} • {{ c.budget_range or 'Flexible' }}</div>
+  </td>
+  <td class="py-3.5 px-4 align-top">
+    <div class="text-xs font-bold text-emerald-800">{{ c.agent_name or 'Auto-Assign Queue' }}</div>
+    {% if c.plot_title %}
+      <div class="text-[11px] text-slate-500 max-w-xs truncate">{{ c.plot_title }}</div>
+    {% endif %}
+  </td>
+  <td class="py-3.5 px-4 align-top max-w-xs">
+    <p class="text-xs text-slate-600 line-clamp-2">{{ c.message or '—' }}</p>
+  </td>
+  <td class="py-3.5 px-4 align-top">
+    <form
+      hx-post="/partials/consultations/{{ c.id }}/status"
+      hx-target="#consultation-row-{{ c.id }}"
+      hx-swap="outerHTML"
+      hx-trigger="change"
+    >
+      <select
+        name="status"
+        class="text-xs font-bold rounded-lg px-2.5 py-1.5 border focus:outline-none focus:ring-2 focus:ring-emerald-600 {% if c.status == 'Completed' %}bg-emerald-50 border-emerald-300 text-emerald-800{% elif c.status == 'Scheduled' %}bg-sky-50 border-sky-300 text-sky-800{% elif c.status == 'In Progress' %}bg-amber-50 border-amber-300 text-amber-800{% else %}bg-slate-100 border-slate-300 text-slate-800{% endif %}"
+      >
+        {% for st in ['New', 'Scheduled', 'In Progress', 'Completed'] %}
+          <option value="{{ st }}" {% if c.status == st %}selected{% endif %}>{{ st }}</option>
+        {% endfor %}
+      </select>
+    </form>
+  </td>
+</tr>

@@ -1,0 +1,253 @@
+{% extends "base.html" %}
+{% block title %}{{ plot.title }} — BhoomiMitra{% endblock %}
+
+{% block head_extra %}
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+{% endblock %}
+
+{% block content %}
+<div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+  <div class="flex flex-wrap items-center justify-between gap-3 mb-5">
+    <nav class="text-xs font-semibold text-slate-500 flex items-center gap-2">
+      <a href="/" class="hover:text-emerald-700">Home</a>
+      <span>/</span>
+      <a href="/plots" class="hover:text-emerald-700">Plots &amp; Map</a>
+      <span>/</span>
+      <span class="text-slate-800">{{ plot.city }}, {{ plot.state }}</span>
+    </nav>
+    <div class="flex items-center gap-2">
+      {% with plot_id=plot.id, is_saved=(saved_plot_ids is defined and plot.id in saved_plot_ids) %}
+        {% include "partials/save_plot_btn.html" %}
+      {% endwith %}
+      <a href="/plots/{{ plot.id }}/report" target="_blank" class="inline-flex items-center gap-1.5 text-xs font-bold px-3 py-1.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white transition">
+        Printable Legal PDF Report
+      </a>
+    </div>
+  </div>
+
+  <div class="grid grid-cols-1 lg:grid-cols-12 gap-8">
+    <!-- Left Main Column -->
+    <div class="lg:col-span-8 space-y-6">
+      <div class="bg-white rounded-3xl border border-slate-200 overflow-hidden shadow-sm">
+        <div class="bg-gradient-to-r from-slate-900 via-emerald-900 to-teal-800 p-6 sm:p-8 text-white">
+          <div class="flex flex-wrap items-center gap-2 mb-3">
+            <span class="px-3 py-1 rounded-full bg-white/15 text-xs font-bold backdrop-blur-sm">{{ plot.land_type }}</span>
+            <span class="px-3 py-1 rounded-full bg-emerald-400/20 border border-emerald-300/40 text-emerald-100 text-xs font-bold">
+              BhoomiMitra Trust Score: {{ plot.verified_score }}/100
+            </span>
+          </div>
+          <h1 class="text-2xl sm:text-3xl font-extrabold leading-tight">{{ plot.title }}</h1>
+          <p class="mt-2 text-emerald-100 text-sm">{{ plot.locality }}, {{ plot.city }}, {{ plot.state }}</p>
+
+          <div class="mt-6 grid grid-cols-2 sm:grid-cols-4 gap-3">
+            <div class="bg-white/10 rounded-xl p-3">
+              <div class="text-[11px] text-emerald-200 uppercase font-semibold">Asking Price</div>
+              <div class="text-lg font-extrabold">{{ plot.price_inr | inr }}</div>
+            </div>
+            <div class="bg-white/10 rounded-xl p-3">
+              <div class="text-[11px] text-emerald-200 uppercase font-semibold">Plot Area</div>
+              <div class="text-sm sm:text-base font-bold">{{ plot.area_display }}</div>
+            </div>
+            <div class="bg-white/10 rounded-xl p-3">
+              <div class="text-[11px] text-emerald-200 uppercase font-semibold">Rate / sq.ft</div>
+              <div class="text-lg font-extrabold">₹{{ "{:,}".format(plot.price_per_sqft) }}</div>
+            </div>
+            <div class="bg-white/10 rounded-xl p-3">
+              <div class="text-[11px] text-emerald-200 uppercase font-semibold">Road Width</div>
+              <div class="text-lg font-extrabold">{{ plot.road_width_ft }} ft</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="p-6 sm:p-8 space-y-6">
+          <div>
+            <h2 class="text-lg font-bold text-slate-900">About This Land Parcel</h2>
+            <p class="mt-2 text-sm sm:text-base text-slate-600 leading-relaxed">{{ plot.description }}</p>
+          </div>
+
+          <!-- Interactive Parcel Corridor Map -->
+          <div class="rounded-2xl border border-slate-200 overflow-hidden">
+            <div class="px-4 py-3 bg-slate-50 border-b border-slate-200 flex items-center justify-between text-xs">
+              <span class="font-bold text-slate-800">Corridor Location Map ({{ "%.4f"|format(plot.latitude) }}, {{ "%.4f"|format(plot.longitude) }})</span>
+              <a href="https://www.google.com/maps?q={{ plot.latitude }},{{ plot.longitude }}" target="_blank" rel="noopener" class="font-bold text-emerald-700 hover:underline">
+                Open in Google Maps ↗
+              </a>
+            </div>
+            <div id="detail-leaflet-map" class="w-full h-[260px] z-10"></div>
+          </div>
+
+          <!-- Highlights -->
+          <div>
+            <h3 class="text-sm font-bold uppercase tracking-wider text-slate-500 mb-3">Key Location &amp; Investment Highlights</h3>
+            <ul class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+              {% for h in plot.highlights %}
+                <li class="flex items-start gap-2.5 bg-slate-50 border border-slate-200/80 rounded-xl p-3 text-sm text-slate-700">
+                  <span class="text-emerald-600 font-bold">✓</span>
+                  <span>{{ h }}</span>
+                </li>
+              {% endfor %}
+            </ul>
+          </div>
+
+          <!-- Legal Due-Diligence Docket -->
+          <div class="bg-olive-50 border border-olive-200 rounded-2xl p-5">
+            <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+              <h3 class="font-bold text-olive-900 text-base">Verified Legal &amp; Title Docket</h3>
+              <span class="text-xs font-bold px-2.5 py-1 rounded-full bg-olive-100 text-olive-800">{{ plot.rera_id }}</span>
+            </div>
+            <p class="text-xs font-semibold text-olive-800 mb-3">{{ plot.title_status }}</p>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+              {% for doc in plot.legal_docs_verified %}
+                <div class="bg-[#fffdf9] rounded-xl p-3 border border-olive-200 flex items-start gap-2 text-xs sm:text-sm text-slate-800">
+                  <span class="w-5 h-5 rounded-full bg-olive-700 text-white flex items-center justify-center text-[11px] shrink-0 mt-0.5">✓</span>
+                  <span>{{ doc }}</span>
+                </div>
+              {% endfor %}
+            </div>
+          </div>
+
+          <!-- Infrastructure Specs -->
+          <div>
+            <h3 class="text-sm font-bold uppercase tracking-wider text-slate-500 mb-3">Zoning &amp; On-Ground Utilities</h3>
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 text-sm">
+              <div class="rounded-xl border border-slate-200 p-3.5">
+                <div class="text-xs font-semibold text-slate-500">Zoning</div>
+                <div class="font-bold text-slate-900 mt-0.5">{{ plot.zoning }}</div>
+              </div>
+              <div class="rounded-xl border border-slate-200 p-3.5">
+                <div class="text-xs font-semibold text-slate-500">Water Source</div>
+                <div class="font-bold text-slate-900 mt-0.5">{{ plot.water_source }}</div>
+              </div>
+              <div class="rounded-xl border border-slate-200 p-3.5">
+                <div class="text-xs font-semibold text-slate-500">Electricity</div>
+                <div class="font-bold text-slate-900 mt-0.5">{{ plot.electricity }}</div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Estimated Closing Cost Breakdown -->
+          {% if duty_estimate.cost_breakdown %}
+          <div class="bg-slate-50 rounded-2xl border border-slate-200 p-5">
+            <h3 class="font-bold text-slate-900 text-base mb-1">Estimated All-In Closing Cost ({{ plot.state }})</h3>
+            <p class="text-xs text-slate-500 mb-4">{{ duty_estimate.cost_breakdown.note }}</p>
+            <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 text-sm">
+              <div class="bg-white rounded-xl p-3 border border-slate-200">
+                <div class="text-xs text-slate-500">Land Value</div>
+                <div class="font-bold text-slate-900">{{ duty_estimate.cost_breakdown.base_price_formatted }}</div>
+              </div>
+              <div class="bg-white rounded-xl p-3 border border-slate-200">
+                <div class="text-xs text-slate-500">Stamp Duty (~{{ duty_estimate.cost_breakdown.stamp_pct }}%)</div>
+                <div class="font-bold text-slate-900">{{ duty_estimate.cost_breakdown.stamp_duty_formatted }}</div>
+              </div>
+              <div class="bg-white rounded-xl p-3 border border-slate-200">
+                <div class="text-xs text-slate-500">Registration (~{{ duty_estimate.cost_breakdown.reg_pct }}%)</div>
+                <div class="font-bold text-slate-900">{{ duty_estimate.cost_breakdown.reg_fee_formatted }}</div>
+              </div>
+              <div class="bg-emerald-900 text-white rounded-xl p-3">
+                <div class="text-xs text-emerald-200">Est. Total Landed</div>
+                <div class="font-extrabold">{{ duty_estimate.cost_breakdown.total_cost_formatted }}</div>
+              </div>
+            </div>
+          </div>
+          {% endif %}
+        </div>
+      </div>
+    </div>
+
+    <!-- Right Sticky Sidebar: Assigned Human Agent + Consultation Form -->
+    <div class="lg:col-span-4 space-y-6">
+      {% if agent %}
+      <div class="bg-white rounded-3xl border border-slate-200 p-6 shadow-sm sticky top-24">
+        <div class="flex items-center gap-3.5 pb-4 border-b border-slate-100">
+          <div class="w-12 h-12 rounded-2xl bg-emerald-700 text-white font-extrabold flex items-center justify-center text-base">
+            {{ agent.avatar_initials }}
+          </div>
+          <div>
+            <div class="flex items-center gap-1.5">
+              <h3 class="font-bold text-slate-900">{{ agent.name }}</h3>
+              <span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800">RERA Verified</span>
+            </div>
+            <p class="text-xs text-slate-500">{{ agent.title }}</p>
+            <p class="text-[11px] font-semibold text-emerald-700 mt-0.5">{{ agent.rera_reg }}</p>
+          </div>
+        </div>
+
+        <div class="mt-4 flex items-center justify-between text-xs text-slate-600 bg-slate-50 rounded-xl p-3">
+          <span><strong>{{ agent.experience_years }} yrs</strong> exp</span>
+          <span><strong>{{ agent.verified_deals }}</strong> deals</span>
+          <span><strong>★ {{ agent.rating }}</strong> rating</span>
+        </div>
+
+        <h4 class="font-bold text-slate-900 text-sm mt-5 mb-1">Request Legal Docket &amp; Site Visit</h4>
+        <p class="text-xs text-slate-500 mb-4">Free buyer consultation — get 7/12 / EC copies reviewed with {{ agent.name.split()[0] }}.</p>
+
+        <div id="plot-booking-area">
+          <form
+            hx-post="/partials/consultations"
+            hx-target="#plot-booking-area"
+            hx-swap="innerHTML"
+            class="space-y-3"
+          >
+            <input type="hidden" name="agent_id" value="{{ agent.id }}" />
+            <input type="hidden" name="plot_id" value="{{ plot.id }}" />
+            <input type="hidden" name="preferred_city" value="{{ plot.city }}" />
+            <input type="hidden" name="land_type" value="{{ plot.land_type }}" />
+            <input type="hidden" name="budget_range" value="{{ plot.price_inr | inr }}" />
+
+            <div>
+              <label class="block text-xs font-bold text-slate-700 mb-1">Your Full Name *</label>
+              <input type="text" name="buyer_name" value="{{ current_user.name if current_user else '' }}" required placeholder="e.g. Rohan Sharma" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-600" />
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-slate-700 mb-1">Phone / WhatsApp *</label>
+              <input type="text" name="buyer_phone" value="{{ current_user.phone if current_user else '' }}" required placeholder="+91 98XXX XXXXX" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-600" />
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-slate-700 mb-1">Email (optional)</label>
+              <input type="email" name="buyer_email" value="{{ current_user.email if current_user else '' }}" placeholder="you@example.com" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-600" />
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-slate-700 mb-1">Questions for the Advisor</label>
+              <textarea name="message" rows="3" placeholder="Ask about bank loan eligibility, road width, EC copy, or weekend site visit..." class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-600"></textarea>
+            </div>
+            <button type="submit" class="w-full py-2.5 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white font-bold text-sm shadow-sm transition">
+              Book Free Site Visit &amp; Title Walkthrough
+            </button>
+          </form>
+        </div>
+
+        <div class="mt-4 pt-4 border-t border-slate-100 flex items-center justify-between text-xs">
+          <a href="/advisor?prompt=Review+legal+risks+and+stamp+duty+for+{{ plot.land_type | urlencode }}+in+{{ plot.city | urlencode }}" class="font-bold text-emerald-700 hover:underline">
+            Ask AI Advisor →
+          </a>
+          <a href="/documents" class="font-bold text-slate-600 hover:text-emerald-700 hover:underline">
+            Scan Plot PDF
+          </a>
+        </div>
+      </div>
+      {% endif %}
+    </div>
+  </div>
+</div>
+
+<script>
+  document.addEventListener('DOMContentLoaded', function() {
+    if (typeof L === 'undefined') return;
+    const lat = {{ plot.latitude }};
+    const lng = {{ plot.longitude }};
+    const map = L.map('detail-leaflet-map', { scrollWheelZoom: false }).setView([lat, lng], 13);
+    L.tileLayer('https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png', {
+      maxZoom: 19,
+      attribution: '&copy; OpenStreetMap &copy; CARTO'
+    }).addTo(map);
+    L.circle([lat, lng], {
+      color: '#9a3412',
+      fillColor: '#cc5224',
+      fillOpacity: 0.16,
+      radius: 650
+    }).addTo(map);
+    L.marker([lat, lng]).addTo(map).bindPopup({{ (plot.title ~ ' — ' ~ plot.locality) | tojson }}).openPopup();
+  });
+</script>
+{% endblock %}

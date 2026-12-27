@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>{% block title %}BhoomiMitra — Buy the Right Land with Confidence{% endblock %}</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700;9..144,800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            // Remap emerald scale to Warm Terracotta & Burnt Sienna for seamless, cohesive heritage palette
+            emerald: {
+              50:  '#fdf4ef',
+              100: '#fae5d8',
+              200: '#f4c7ad',
+              300: '#eba078',
+              400: '#df7241',
+              500: '#cc5224',
+              600: '#b44318',
+              700: '#9a3412',
+              800: '#7c2d12',
+              900: '#5c210e',
+              950: '#3b1307',
+            },
+            // Remap teal scale to Warm Sandstone Gold / Amber-Bronze accents
+            teal: {
+              50:  '#fcf7ee',
+              100: '#f7ebd4',
+              600: '#b45309',
+              700: '#92400e',
+              800: '#78350f',
+              900: '#451a03',
+            },
+            // Warm neutral ink & sandstone grays
+            slate: {
+              50:  '#faf6f0',
+              100: '#f3ece1',
+              200: '#e7dfd3',
+              300: '#d6c9b8',
+              400: '#a89b8c',
+              500: '#786f64',
+              600: '#575047',
+              700: '#443e37',
+              800: '#292524',
+              900: '#1c1917',
+              950: '#0f0d0c',
+            },
+            olive: {
+              50:  '#f4f7ee',
+              100: '#e5edd6',
+              200: '#cadcb0',
+              700: '#3f6212',
+              800: '#365314',
+              900: '#273c10',
+            }
+          }
+        }
+      }
+    };
+  </script>
+  <script src="https://unpkg.com/htmx.org@2.0.4"></script>
+  <link rel="stylesheet" href="/static/styles.css" />
+  {% block head_extra %}{% endblock %}
+</head>
+<body class="min-h-screen flex flex-col antialiased text-slate-900">
+  <!-- Navigation -->
+  <header class="sticky top-0 z-40 bg-[#fffdf9]/95 backdrop-blur-md border-b border-slate-200">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="flex items-center justify-between h-16 gap-3">
+        <a href="/" class="flex items-center gap-2.5 group shrink-0">
+          <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-emerald-700 to-teal-700 text-white flex items-center justify-center shadow-sm group-hover:scale-105 transition">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M3 20h18M5 20V9l7-5 7 5v11M9 20v-6h6v6" />
+            </svg>
+          </div>
+          <div>
+            <span class="font-serif-display font-bold text-xl tracking-tight text-slate-900 block leading-none">Bhoomi<span class="text-emerald-700">Mitra</span></span>
+            <span class="text-[10px] font-semibold uppercase tracking-widest text-slate-500">India Land Advisory</span>
+          </div>
+        </a>
+
+        <nav class="hidden lg:flex items-center gap-1 text-sm font-semibold">
+          <a href="/" class="px-3 py-2 rounded-lg transition {% if active_nav == 'home' %}bg-emerald-50 text-emerald-800{% else %}text-slate-600 hover:text-slate-900 hover:bg-slate-100{% endif %}">Home</a>
+          <a href="/plots" class="px-3 py-2 rounded-lg transition {% if active_nav == 'plots' %}bg-emerald-50 text-emerald-800{% else %}text-slate-600 hover:text-slate-900 hover:bg-slate-100{% endif %}">Plots &amp; Map</a>
+          <a href="/agents" class="px-3 py-2 rounded-lg transition {% if active_nav == 'agents' %}bg-emerald-50 text-emerald-800{% else %}text-slate-600 hover:text-slate-900 hover:bg-slate-100{% endif %}">Human Agents</a>
+          <a href="/advisor" class="px-3 py-2 rounded-lg transition flex items-center gap-1.5 {% if active_nav == 'advisor' %}bg-emerald-50 text-emerald-800{% else %}text-slate-600 hover:text-slate-900 hover:bg-slate-100{% endif %}">
+            <span class="w-2 h-2 rounded-full bg-emerald-600"></span>
+            AI Advisor
+          </a>
+          <a href="/documents" class="px-3 py-2 rounded-lg transition {% if active_nav == 'documents' %}bg-emerald-50 text-emerald-800{% else %}text-slate-600 hover:text-slate-900 hover:bg-slate-100{% endif %}">PDF Analyzer</a>
+          <a href="/guides" class="px-3 py-2 rounded-lg transition {% if active_nav == 'guides' %}bg-emerald-50 text-emerald-800{% else %}text-slate-600 hover:text-slate-900 hover:bg-slate-100{% endif %}">Guides &amp; Tools</a>
+        </nav>
+
+        <div class="flex items-center gap-2">
+          {% if current_user %}
+            {% if current_user.role == 'agent' %}
+              <a href="/portal" class="inline-flex items-center gap-1.5 text-xs font-bold px-3 py-2 rounded-lg border transition {% if active_nav == 'portal' %}border-emerald-300 bg-emerald-50 text-emerald-800{% else %}border-slate-200 text-slate-700 hover:bg-slate-50{% endif %}">
+                Agent Portal
+              </a>
+            {% else %}
+              <a href="/dashboard" class="inline-flex items-center gap-1.5 text-xs font-bold px-3 py-2 rounded-lg border transition {% if active_nav == 'dashboard' %}border-emerald-300 bg-emerald-50 text-emerald-800{% else %}border-slate-200 text-slate-700 hover:bg-slate-50{% endif %}">
+                My Dashboard
+              </a>
+            {% endif %}
+            <div class="hidden sm:flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-slate-100 text-xs">
+              <span class="font-bold text-slate-800 max-w-[100px] truncate">{{ current_user.name.split()[0] }}</span>
+              <span class="text-[10px] font-extrabold uppercase px-1.5 py-0.5 rounded bg-emerald-700 text-white">{{ current_user.role }}</span>
+            </div>
+            <form action="/logout" method="post" class="inline">
+              <button type="submit" class="text-xs font-semibold px-2.5 py-2 rounded-lg text-slate-600 hover:text-rose-700 hover:bg-rose-50 transition">
+                Logout
+              </button>
+            </form>
+          {% else %}
+            <a href="/login" class="text-xs sm:text-sm font-semibold px-3 py-2 rounded-lg border border-slate-300 text-slate-800 hover:bg-slate-100 transition">
+              Sign In
+            </a>
+            <a href="/register" class="inline-flex items-center text-xs sm:text-sm font-semibold px-3.5 py-2 rounded-lg bg-emerald-700 text-white hover:bg-emerald-800 shadow-sm transition">
+              Get Started
+            </a>
+          {% endif %}
+        </div>
+      </div>
+
+      <!-- Mobile quick nav -->
+      <div class="flex lg:hidden items-center gap-2 overflow-x-auto pb-2.5 text-xs font-semibold">
+        <a href="/" class="shrink-0 px-3 py-1.5 rounded-full {% if active_nav == 'home' %}bg-emerald-700 text-white{% else %}bg-slate-100 text-slate-700{% endif %}">Home</a>
+        <a href="/plots" class="shrink-0 px-3 py-1.5 rounded-full {% if active_nav == 'plots' %}bg-emerald-700 text-white{% else %}bg-slate-100 text-slate-700{% endif %}">Plots &amp; Map</a>
+        <a href="/agents" class="shrink-0 px-3 py-1.5 rounded-full {% if active_nav == 'agents' %}bg-emerald-700 text-white{% else %}bg-slate-100 text-slate-700{% endif %}">Agents</a>
+        <a href="/advisor" class="shrink-0 px-3 py-1.5 rounded-full {% if active_nav == 'advisor' %}bg-emerald-700 text-white{% else %}bg-slate-100 text-slate-700{% endif %}">AI Advisor</a>
+        <a href="/documents" class="shrink-0 px-3 py-1.5 rounded-full {% if active_nav == 'documents' %}bg-emerald-700 text-white{% else %}bg-slate-100 text-slate-700{% endif %}">PDF Analyzer</a>
+        <a href="/guides" class="shrink-0 px-3 py-1.5 rounded-full {% if active_nav == 'guides' %}bg-emerald-700 text-white{% else %}bg-slate-100 text-slate-700{% endif %}">Guides</a>
+        {% if current_user and current_user.role == 'agent' %}
+          <a href="/portal" class="shrink-0 px-3 py-1.5 rounded-full {% if active_nav == 'portal' %}bg-emerald-700 text-white{% else %}bg-slate-100 text-slate-700{% endif %}">Portal</a>
+        {% elif current_user %}
+          <a href="/dashboard" class="shrink-0 px-3 py-1.5 rounded-full {% if active_nav == 'dashboard' %}bg-emerald-700 text-white{% else %}bg-slate-100 text-slate-700{% endif %}">Dashboard</a>
+        {% endif %}
+      </div>
+    </div>
+  </header>
+
+  <main class="flex-1">
+    {% block content %}{% endblock %}
+  </main>
+
+  <!-- Footer -->
+  <footer class="bg-slate-900 text-slate-300 mt-16 border-t border-slate-800">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 grid grid-cols-1 md:grid-cols-4 gap-8">
+      <div class="md:col-span-2">
+        <div class="flex items-center gap-2.5 mb-3">
+          <div class="w-8 h-8 rounded-lg bg-emerald-700 text-white flex items-center justify-center font-serif-display font-bold">B</div>
+          <span class="font-serif-display font-bold text-white text-xl">BhoomiMitra</span>
+        </div>
+        <p class="text-sm text-slate-400 max-w-md leading-relaxed">
+          India's buyer-first land advisory platform. Combining RERA-registered human land specialists, interactive map discovery, PDF legal document scanning, and AI due-diligence.
+        </p>
+      </div>
+      <div>
+        <h4 class="text-xs font-bold uppercase tracking-wider text-slate-400 mb-3">Platform</h4>
+        <ul class="space-y-2 text-sm">
+          <li><a href="/plots" class="hover:text-white transition">Verified Plots &amp; Map</a></li>
+          <li><a href="/agents" class="hover:text-white transition">RERA Human Agents</a></li>
+          <li><a href="/advisor" class="hover:text-white transition">AI Land Advisor</a></li>
+          <li><a href="/documents" class="hover:text-white transition">PDF Legal Analyzer</a></li>
+          <li><a href="/guides" class="hover:text-white transition">7/12, EC &amp; NA Guides</a></li>
+        </ul>
+      </div>
+      <div>
+        <h4 class="text-xs font-bold uppercase tracking-wider text-slate-400 mb-3">Accounts &amp; API</h4>
+        <ul class="space-y-2 text-sm">
+          <li><a href="/dashboard" class="hover:text-white transition">Buyer Dashboard</a></li>
+          <li><a href="/portal" class="hover:text-white transition">Agent Lead Portal</a></li>
+          <li><a href="/docs" class="hover:text-white transition">REST API Docs (Swagger)</a></li>
+          <li><a href="/api/health" class="hover:text-white transition">System Health</a></li>
+        </ul>
+      </div>
+    </div>
+    <div class="border-t border-slate-800 py-4 text-center text-xs text-slate-500">
+      BhoomiMitra Real Estate Tech Platform • Always perform an independent advocate title search prior to final sale-deed registration.
+    </div>
+  </footer>
+</body>
+</html>

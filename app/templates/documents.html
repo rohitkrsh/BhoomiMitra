@@ -1,0 +1,135 @@
+{% extends "base.html" %}
+{% block title %}PDF Land Document Analyzer — BhoomiMitra{% endblock %}
+
+{% block content %}
+<section class="bg-white border-b border-slate-200">
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10">
+    <span class="text-xs font-bold uppercase tracking-wider text-emerald-700">AI Document Pre-Screening</span>
+    <h1 class="text-3xl font-extrabold text-slate-900 mt-1">PDF Land Document &amp; Legal Red-Flag Analyzer</h1>
+    <p class="text-sm sm:text-base text-slate-600 mt-2 max-w-3xl">
+      Upload a <strong>7/12 Utara, Encumbrance Certificate (EC), Patta, Bhoomi RTC, NA Order, or Sale Deed</strong> (`.pdf` or `.txt`) — or paste extracted text — to extract survey/RERA details and flag hidden legal risks instantly.
+    </p>
+  </div>
+</section>
+
+<section class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10">
+  <div class="grid grid-cols-1 lg:grid-cols-12 gap-8">
+    <!-- Left Column: Upload & Paste Form -->
+    <div class="lg:col-span-5 space-y-6">
+      <div class="bg-white rounded-3xl border border-slate-200 shadow-sm p-6">
+        <h2 class="text-lg font-extrabold text-slate-900 mb-1">Upload or Paste Land Document</h2>
+        <p class="text-xs text-slate-500 mb-4">Supports text-based PDFs up to 10 MB, `.txt` extracts, or pasted deed text.</p>
+
+        <form
+          id="doc-analyzer-form"
+          hx-post="/partials/documents/analyze"
+          hx-target="#doc-analysis-output"
+          hx-encoding="multipart/form-data"
+          hx-indicator="#doc-scan-spinner"
+          class="space-y-4"
+        >
+          <div class="rounded-2xl border-2 border-dashed border-emerald-300 bg-emerald-50/40 p-5 text-center">
+            <label for="doc-file-input" class="cursor-pointer block">
+              <div class="text-sm font-extrabold text-emerald-900">Choose PDF or TXT Document</div>
+              <div class="text-xs text-slate-500 mt-1">7/12 Utara • 30-Yr EC • Patta / RTC • NA Order • Sale Deed</div>
+              <input
+                id="doc-file-input"
+                type="file"
+                name="document_file"
+                accept=".pdf,.txt"
+                class="mt-3 block w-full text-xs text-slate-600 file:mr-3 file:py-2 file:px-4 file:rounded-xl file:border-0 file:text-xs file:font-bold file:bg-emerald-700 file:text-white hover:file:bg-emerald-800"
+              />
+            </label>
+          </div>
+
+          <div class="flex items-center gap-3 text-xs text-slate-400 font-bold">
+            <span class="flex-1 h-px bg-slate-200"></span>
+            <span>OR PASTE DOCUMENT TEXT</span>
+            <span class="flex-1 h-px bg-slate-200"></span>
+          </div>
+
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">Document Label (optional)</label>
+            <input id="doc-label-input" type="text" name="document_label" placeholder="e.g. Pune_Marunji_7-12_Extract.txt" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-xs focus:outline-none focus:ring-2 focus:ring-emerald-600" />
+          </div>
+
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">Extracted / Pasted Text</label>
+            <textarea id="doc-text-input" name="pasted_text" rows="6" placeholder="Paste text from a 7/12 Utara, EC, Sale Deed, or Patta here..." class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-xs focus:outline-none focus:ring-2 focus:ring-emerald-600"></textarea>
+          </div>
+
+          <!-- One-click sample test loaders -->
+          <div class="flex flex-wrap gap-2">
+            <button type="button" onclick="loadSample('clean')" class="text-[11px] font-bold px-3 py-1.5 rounded-lg bg-emerald-50 border border-emerald-200 text-emerald-800 hover:bg-emerald-100 transition">
+              Load Clean 7/12 + NA Sample
+            </button>
+            <button type="button" onclick="loadSample('risky')" class="text-[11px] font-bold px-3 py-1.5 rounded-lg bg-rose-50 border border-rose-200 text-rose-800 hover:bg-rose-100 transition">
+              Load High-Risk GPA Sample
+            </button>
+          </div>
+
+          <button type="submit" class="w-full py-3 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white font-bold text-sm shadow-sm transition">
+            Run Legal Risk &amp; Signal Scan
+          </button>
+
+          <div id="doc-scan-spinner" class="htmx-indicator items-center justify-center gap-2 text-xs font-bold text-emerald-700">
+            <span class="w-2 h-2 rounded-full bg-emerald-600 animate-ping"></span>
+            Scanning document for title, EC, NA &amp; red-flag clauses...
+          </div>
+        </form>
+      </div>
+
+      <!-- Recent Scans -->
+      {% if recent_scans %}
+      <div class="bg-white rounded-3xl border border-slate-200 p-5 shadow-sm">
+        <h3 class="text-sm font-extrabold text-slate-900 mb-3">Recent Scans</h3>
+        <div class="space-y-2.5">
+          {% for s in recent_scans %}
+            <div class="flex items-center justify-between gap-2 p-3 rounded-xl bg-slate-50 border border-slate-100 text-xs">
+              <div class="min-w-0">
+                <div class="font-bold text-slate-800 truncate">{{ s.filename }}</div>
+                <div class="text-[11px] text-slate-500">{{ s.doc_type }}</div>
+              </div>
+              <span class="shrink-0 font-extrabold px-2.5 py-1 rounded-full {% if s.safety_score >= 75 %}bg-emerald-100 text-emerald-800{% elif s.safety_score >= 55 %}bg-amber-100 text-amber-800{% else %}bg-rose-100 text-rose-800{% endif %}">
+                {{ s.safety_score }}/100
+              </span>
+            </div>
+          {% endfor %}
+        </div>
+      </div>
+      {% endif %}
+    </div>
+
+    <!-- Right Column: Live Analysis Report Output -->
+    <div class="lg:col-span-7">
+      <div id="doc-analysis-output" class="bg-white rounded-3xl border border-slate-200 p-8 shadow-sm min-h-[420px] flex flex-col justify-center">
+        <div class="text-center max-w-md mx-auto">
+          <div class="w-14 h-14 rounded-2xl bg-emerald-50 text-emerald-700 font-extrabold text-xl flex items-center justify-center mx-auto mb-4">PDF</div>
+          <h3 class="text-lg font-extrabold text-slate-900">Ready to Audit Your Land Paperwork</h3>
+          <p class="text-xs sm:text-sm text-slate-600 mt-2 leading-relaxed">
+            Upload any PDF/TXT document on the left — or try one of the two sample Indian land documents — to see instant Survey/RERA extraction, positive legal signals, and red-flag risk scoring.
+          </p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<script>
+  const SAMPLE_CLEAN = {{ sample_clean | tojson }};
+  const SAMPLE_RISKY = {{ sample_risky | tojson }};
+  function loadSample(kind) {
+    const textEl = document.getElementById('doc-text-input');
+    const labelEl = document.getElementById('doc-label-input');
+    const fileEl = document.getElementById('doc-file-input');
+    if (fileEl) fileEl.value = '';
+    if (kind === 'clean') {
+      labelEl.value = 'Pune_Marunji_7-12_NA_Order_Sample.txt';
+      textEl.value = SAMPLE_CLEAN;
+    } else {
+      labelEl.value = 'Informal_GPA_Agreement_Risky_Sample.txt';
+      textEl.value = SAMPLE_RISKY;
+    }
+  }
+</script>
+{% endblock %}

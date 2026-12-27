@@ -1,0 +1,85 @@
+{% if plots %}
+  <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-2 gap-6 animate-fade-in">
+    {% for plot in plots %}
+      <article class="bg-white rounded-3xl border border-slate-200/90 shadow-sm hover:shadow-md hover:border-emerald-300 transition overflow-hidden flex flex-col justify-between">
+        <div>
+          <!-- Top Accent Header Strip -->
+          <div class="px-5 py-4 border-b border-slate-100 bg-gradient-to-r {% if plot.accent_theme == 'amber' %}from-amber-50 to-orange-50/40{% elif plot.accent_theme == 'sky' %}from-sky-50 to-cyan-50/40{% elif plot.accent_theme == 'indigo' %}from-indigo-50 to-slate-50{% else %}from-emerald-50 to-teal-50/40{% endif %} flex items-center justify-between gap-2">
+            <div class="flex items-center gap-2 flex-wrap">
+              <span class="text-[11px] font-bold px-2.5 py-1 rounded-full bg-white text-slate-800 border border-slate-200/80">{{ plot.land_type }}</span>
+              <span class="text-[11px] font-bold text-slate-600">{{ plot.city }}, {{ plot.state }}</span>
+            </div>
+            <div class="flex items-center gap-2 shrink-0">
+              <span class="text-[11px] font-extrabold px-2.5 py-1 rounded-full bg-olive-700 text-white">
+                Score {{ plot.verified_score }}/100
+              </span>
+              {% with plot_id=plot.id, is_saved=(saved_plot_ids is defined and plot.id in saved_plot_ids) %}
+                {% include "partials/save_plot_btn.html" %}
+              {% endwith %}
+            </div>
+          </div>
+
+          <div class="p-5 sm:p-6">
+            <a href="/plots/{{ plot.id }}" class="block group">
+              <h3 class="text-lg font-extrabold text-slate-900 group-hover:text-emerald-700 transition leading-snug">
+                {{ plot.title }}
+              </h3>
+            </a>
+            <p class="text-xs font-medium text-slate-500 mt-1">{{ plot.locality }} • {{ plot.road_width_ft }} ft road</p>
+
+            <div class="mt-4 grid grid-cols-3 gap-2.5 bg-slate-50 rounded-2xl p-3 border border-slate-100">
+              <div>
+                <div class="text-[10px] font-bold uppercase text-slate-400">Price</div>
+                <div class="text-sm sm:text-base font-extrabold text-slate-900">{{ plot.price_inr | inr }}</div>
+              </div>
+              <div>
+                <div class="text-[10px] font-bold uppercase text-slate-400">Area</div>
+                <div class="text-xs sm:text-sm font-bold text-slate-800">{{ plot.area_display }}</div>
+              </div>
+              <div>
+                <div class="text-[10px] font-bold uppercase text-slate-400">Rate</div>
+                <div class="text-xs sm:text-sm font-bold text-emerald-700">₹{{ "{:,}".format(plot.price_per_sqft) }}/sf</div>
+              </div>
+            </div>
+
+            <div class="mt-3.5 text-xs font-semibold text-olive-800 bg-olive-50 border border-olive-200 rounded-xl px-3 py-2">
+              ✓ {{ plot.title_status }}
+            </div>
+
+            <ul class="mt-3.5 space-y-1 text-xs text-slate-600">
+              {% for h in plot.highlights[:2] %}
+                <li class="flex items-start gap-1.5"><span class="text-emerald-600 font-bold">•</span><span>{{ h }}</span></li>
+              {% endfor %}
+            </ul>
+          </div>
+        </div>
+
+        <div class="px-5 sm:px-6 py-4 bg-slate-50/70 border-t border-slate-100 flex items-center justify-between gap-3">
+          <div class="text-xs text-slate-600">
+            Advisor: <strong class="text-slate-900">{{ plot.agent_name }}</strong>
+          </div>
+          <a href="/plots/{{ plot.id }}" class="inline-flex items-center gap-1 px-4 py-2 rounded-xl bg-slate-900 hover:bg-emerald-700 text-white text-xs font-bold transition">
+            Inspect Legal Docket →
+          </a>
+        </div>
+      </article>
+    {% endfor %}
+  </div>
+{% else %}
+  <div class="bg-white rounded-3xl border border-slate-200 p-10 text-center">
+    <h3 class="text-lg font-bold text-slate-900">No verified plots match those filters yet</h3>
+    <p class="text-sm text-slate-600 mt-1">Try widening your budget or ask our AI Land Advisor to recommend nearby corridors.</p>
+    <div class="mt-4 flex justify-center gap-3">
+      <a href="/plots" class="px-4 py-2 rounded-xl border border-slate-300 text-xs font-bold text-slate-700 hover:bg-slate-50">Reset Filters</a>
+      <a href="/advisor" class="px-4 py-2 rounded-xl bg-emerald-700 text-white text-xs font-bold hover:bg-emerald-800">Ask AI Advisor</a>
+    </div>
+  </div>
+{% endif %}
+
+{% if sync_map and plots_map_json is defined %}
+<script>
+  if (typeof window.updatePlotsMap === 'function') {
+    window.updatePlotsMap({{ plots_map_json | safe }});
+  }
+</script>
+{% endif %}

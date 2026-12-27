@@ -1,0 +1,8 @@
+<button
+  type="button"
+  hx-post="/partials/plots/{{ plot_id }}/save"
+  hx-swap="outerHTML"
+  class="inline-flex items-center gap-1 text-xs font-bold px-3 py-1.5 rounded-xl border transition {% if is_saved %}bg-amber-50 border-amber-300 text-amber-800 hover:bg-amber-100{% else %}bg-white border-slate-200 text-slate-600 hover:border-emerald-300 hover:text-emerald-800{% endif %}"
+>
+  {% if is_saved %}★ Shortlisted{% else %}☆ Shortlist{% endif %}
+</button>

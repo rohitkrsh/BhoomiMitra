@@ -1,0 +1,133 @@
+{% extends "base.html" %}
+{% block title %}AI Land Advisor — BhoomiMitra{% endblock %}
+
+{% block content %}
+<section class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+  <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+    <!-- Left Sidebar: Suggested Questions & Context Controls -->
+    <aside class="lg:col-span-4 space-y-5">
+      <div class="bg-white rounded-3xl border border-slate-200 p-6 shadow-sm">
+        <div class="flex items-center gap-3 mb-3">
+          <div class="w-10 h-10 rounded-xl bg-emerald-700 text-white font-extrabold flex items-center justify-center">AI</div>
+          <div>
+            <h1 class="font-extrabold text-slate-900 text-lg leading-tight">AI Land Advisor</h1>
+            <p class="text-xs text-emerald-700 font-semibold">India Land Laws + Live Verified Plots</p>
+          </div>
+        </div>
+        <p class="text-xs sm:text-sm text-slate-600 leading-relaxed">
+          Ask anything about buying land in India — state revenue records (7/12, RTC, Patta), 30-year EC checks, NA conversion, stamp duty, or plot shortlists by budget.
+        </p>
+
+        <div class="mt-5">
+          <h2 class="text-xs font-bold uppercase tracking-wider text-slate-500 mb-2.5">Try Asking</h2>
+          <div class="space-y-2">
+            {% for sp in suggested_prompts %}
+              <button
+                type="button"
+                onclick="fillPrompt(this.dataset.prompt)"
+                data-prompt="{{ sp }}"
+                class="w-full text-left text-xs font-medium text-slate-700 bg-slate-50 hover:bg-emerald-50 hover:text-emerald-900 border border-slate-200 hover:border-emerald-300 rounded-xl p-3 transition"
+              >
+                “{{ sp }}”
+              </button>
+            {% endfor %}
+          </div>
+        </div>
+      </div>
+
+      <div class="bg-emerald-900 text-emerald-50 rounded-3xl p-5 shadow-sm">
+        <h3 class="font-bold text-sm">Need Human Ground Verification?</h3>
+        <p class="text-xs text-emerald-200 mt-1 leading-relaxed">
+          Once the AI narrows your corridor and legal checklist, our local RERA-registered human advisors inspect the plot and original deeds with you.
+        </p>
+        <a href="/agents#book-consultation" class="mt-3 inline-block text-xs font-bold px-3.5 py-2 rounded-xl bg-white text-emerald-900 hover:bg-emerald-50 transition">
+          Book Human Advisor →
+        </a>
+      </div>
+    </aside>
+
+    <!-- Right Main Chat Canvas -->
+    <div class="lg:col-span-8 flex flex-col bg-white rounded-3xl border border-slate-200 shadow-sm overflow-hidden min-h-[620px]">
+      <div class="px-6 py-4 border-b border-slate-100 bg-slate-50/70 flex items-center justify-between">
+        <div>
+          <span class="font-bold text-sm text-slate-900">Advisory Session</span>
+          <span class="ml-2 text-[11px] font-semibold px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800">Connected to Live Inventory</span>
+        </div>
+        <a href="/guides" class="text-xs font-bold text-emerald-700 hover:underline">Open Stamp Duty Calculator</a>
+      </div>
+
+      <!-- Chat Thread -->
+      <div id="advisor-thread" class="flex-1 p-5 sm:p-6 space-y-6 overflow-y-auto max-h-[640px]">
+        <!-- Welcome Message -->
+        <div class="bg-emerald-50/80 border border-emerald-200/80 rounded-2xl p-4 text-sm text-slate-800">
+          <div class="font-bold text-emerald-900 mb-1">Namaste! I'm BhoomiMitra AI.</div>
+          <p class="text-xs sm:text-sm text-slate-700 leading-relaxed">
+            Tell me your <strong>target state or city</strong>, <strong>land type</strong> (NA residential, agricultural, farmhouse, commercial), and <strong>budget</strong> — or ask any legal question about 7/12 Utara, RTC/Pahani, Patta, EC, or RERA approvals.
+          </p>
+        </div>
+
+        {% if initial_reply %}
+          {% with reply=initial_reply %}
+            {% include "partials/advisor_message.html" %}
+          {% endwith %}
+        {% endif %}
+      </div>
+
+      <!-- Input Form -->
+      <form
+        id="advisor-form"
+        hx-post="/partials/advisor/chat"
+        hx-target="#advisor-thread"
+        hx-swap="beforeend"
+        hx-indicator="#advisor-spinner"
+        hx-on::after-request="this.reset(); const t = document.getElementById('advisor-thread'); t.scrollTop = t.scrollHeight;"
+        class="p-4 sm:p-5 border-t border-slate-200 bg-slate-50/80 space-y-3"
+      >
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+          <select name="state" class="rounded-xl border border-slate-300 bg-white px-3 py-2 text-xs font-semibold text-slate-700 focus:outline-none focus:ring-2 focus:ring-emerald-600">
+            <option value="">Auto-detect State from question</option>
+            {% for s in states %}
+              <option value="{{ s }}">{{ s }}</option>
+            {% endfor %}
+          </select>
+          <input
+            type="number"
+            name="budget_lakhs"
+            min="5"
+            step="5"
+            placeholder="Optional max budget in Lakhs (e.g. 75)"
+            class="rounded-xl border border-slate-300 bg-white px-3 py-2 text-xs font-semibold text-slate-700 focus:outline-none focus:ring-2 focus:ring-emerald-600"
+          />
+        </div>
+        <div class="flex gap-2">
+          <input
+            id="advisor-input"
+            type="text"
+            name="message"
+            required
+            placeholder="Ask your land-buying question..."
+            class="flex-1 rounded-xl border border-slate-300 bg-white px-4 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-600"
+          />
+          <button type="submit" class="px-5 py-3 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white font-bold text-sm shadow-sm transition shrink-0">
+            Send
+          </button>
+        </div>
+        <div id="advisor-spinner" class="htmx-indicator items-center gap-2 text-xs font-semibold text-emerald-700">
+          <span class="w-2 h-2 rounded-full bg-emerald-600 animate-ping"></span>
+          Analyzing state land rules &amp; matching verified plots...
+        </div>
+      </form>
+    </div>
+  </div>
+</section>
+
+<script>
+  function fillPrompt(text) {
+    const input = document.getElementById('advisor-input');
+    if (input) {
+      input.value = text;
+      input.focus();
+    }
+  }
+</script>
+{% endblock %}

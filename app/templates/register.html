@@ -1,0 +1,92 @@
+{% extends "base.html" %}
+{% block title %}Create Account — BhoomiMitra{% endblock %}
+
+{% block content %}
+<section class="max-w-lg mx-auto px-4 py-12">
+  <div class="bg-white rounded-3xl border border-slate-200 shadow-sm p-7 sm:p-8">
+    <div class="text-center mb-6">
+      <h1 class="text-2xl font-extrabold text-slate-900">Create your BhoomiMitra Account</h1>
+      <p class="text-xs sm:text-sm text-slate-500 mt-1">Join as a Land Buyer to shortlist plots &amp; scan documents, or as a Human Land Agent to manage leads.</p>
+    </div>
+
+    {% if error %}
+      <div class="mb-4 rounded-xl bg-rose-50 border border-rose-200 px-4 py-3 text-xs font-semibold text-rose-800">
+        {{ error }}
+      </div>
+    {% endif %}
+
+    <form action="/register" method="post" class="space-y-4">
+      <div>
+        <label class="block text-xs font-bold text-slate-700 mb-2">Account Type</label>
+        <div class="grid grid-cols-2 gap-3">
+          <label class="flex items-center gap-2.5 p-3 rounded-xl border border-slate-200 cursor-pointer has-[:checked]:border-emerald-600 has-[:checked]:bg-emerald-50">
+            <input type="radio" name="role" value="buyer" {% if selected_role != 'agent' %}checked{% endif %} onchange="toggleAgentFields(false)" class="text-emerald-700 focus:ring-emerald-600" />
+            <div>
+              <div class="text-xs font-extrabold text-slate-900">Land Buyer</div>
+              <div class="text-[10px] text-slate-500">Shortlist &amp; verify land</div>
+            </div>
+          </label>
+          <label class="flex items-center gap-2.5 p-3 rounded-xl border border-slate-200 cursor-pointer has-[:checked]:border-emerald-600 has-[:checked]:bg-emerald-50">
+            <input type="radio" name="role" value="agent" {% if selected_role == 'agent' %}checked{% endif %} onchange="toggleAgentFields(true)" class="text-emerald-700 focus:ring-emerald-600" />
+            <div>
+              <div class="text-xs font-extrabold text-slate-900">Land Agent</div>
+              <div class="text-[10px] text-slate-500">Publish plots &amp; leads CRM</div>
+            </div>
+          </label>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+        <div>
+          <label class="block text-xs font-bold text-slate-700 mb-1">Full Name *</label>
+          <input type="text" name="name" required placeholder="e.g. Neha Deshpande" class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-600" />
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-slate-700 mb-1">Phone / WhatsApp</label>
+          <input type="text" name="phone" placeholder="+91 98XXX XXXXX" class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-600" />
+        </div>
+      </div>
+
+      <div>
+        <label class="block text-xs font-bold text-slate-700 mb-1">Email Address *</label>
+        <input type="email" name="email" required placeholder="you@example.com" class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-600" />
+      </div>
+
+      <div>
+        <label class="block text-xs font-bold text-slate-700 mb-1">Password * (min 6 chars)</label>
+        <input type="password" name="password" minlength="6" required placeholder="Create a secure password" class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-600" />
+      </div>
+
+      <div id="agent-extra-fields" class="{% if selected_role != 'agent' %}hidden{% endif %} grid grid-cols-1 sm:grid-cols-2 gap-3.5 bg-slate-50 p-3.5 rounded-2xl border border-slate-200">
+        <div>
+          <label class="block text-xs font-bold text-slate-700 mb-1">Operating State</label>
+          <select name="state" class="w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm">
+            {% for st in states %}
+              <option value="{{ st }}">{{ st }}</option>
+            {% endfor %}
+          </select>
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-slate-700 mb-1">Operating City</label>
+          <input type="text" name="city" value="Pune" placeholder="e.g. Pune, Bengaluru" class="w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm" />
+        </div>
+      </div>
+
+      <button type="submit" class="w-full py-2.5 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white font-bold text-sm shadow-sm transition">
+        Create Account
+      </button>
+    </form>
+
+    <p class="mt-6 text-center text-xs text-slate-500">
+      Already have an account? <a href="/login" class="font-bold text-emerald-700 hover:underline">Sign in</a>
+    </p>
+  </div>
+</section>
+
+<script>
+  function toggleAgentFields(isAgent) {
+    const el = document.getElementById('agent-extra-fields');
+    if (el) el.classList.toggle('hidden', !isAgent);
+  }
+</script>
+{% endblock %}

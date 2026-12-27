@@ -1,0 +1,104 @@
+{% if error %}
+  <div class="rounded-2xl bg-rose-50 border border-rose-200 p-5 text-sm font-semibold text-rose-800 animate-fade-in">
+    {{ error }}
+  </div>
+{% elif report %}
+  <div class="space-y-5 animate-fade-in">
+    <!-- Score Header -->
+    <div class="flex flex-wrap items-start justify-between gap-4 pb-5 border-b border-slate-200">
+      <div>
+        <span class="text-[11px] font-extrabold uppercase tracking-wider text-emerald-700">{{ report.doc_type }}</span>
+        <h3 class="text-xl font-extrabold text-slate-900 mt-0.5">{{ report.filename }}</h3>
+        <p class="text-xs text-slate-500 mt-1">{{ report.page_count }} page(s) • {{ report.word_count }} words extracted</p>
+      </div>
+      <div class="text-right">
+        <div class="inline-flex items-center gap-2 px-4 py-2 rounded-2xl {% if report.safety_score >= 75 %}bg-olive-100 text-olive-900{% elif report.safety_score >= 55 %}bg-amber-100 text-amber-900{% else %}bg-rose-100 text-rose-900{% endif %}">
+          <span class="text-2xl font-extrabold">{{ report.safety_score }}</span>
+          <div class="text-left leading-tight">
+            <div class="text-[10px] font-bold uppercase opacity-75">Safety Score</div>
+            <div class="text-xs font-extrabold">{{ report.risk_level }}</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Verdict -->
+    <div class="rounded-2xl p-4 border {% if report.safety_score >= 75 %}bg-olive-50 border-olive-200 text-olive-900{% elif report.safety_score >= 55 %}bg-amber-50/70 border-amber-200 text-amber-950{% else %}bg-rose-50/80 border-rose-300 text-rose-950{% endif %} text-xs sm:text-sm leading-relaxed">
+      <strong class="block mb-1">Preliminary Legal Verdict:</strong>
+      {{ report.verdict }}
+    </div>
+
+    <!-- Extracted Entities -->
+    <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5 text-xs">
+      <div class="bg-slate-50 rounded-xl p-3 border border-slate-200">
+        <div class="text-[10px] font-bold uppercase text-slate-400">Survey / Plot Nos</div>
+        <div class="font-bold text-slate-900 mt-1">{{ report.entities.survey_numbers | join(', ') or 'Not detected' }}</div>
+      </div>
+      <div class="bg-slate-50 rounded-xl p-3 border border-slate-200">
+        <div class="text-[10px] font-bold uppercase text-slate-400">RERA IDs</div>
+        <div class="font-bold text-slate-900 mt-1">{{ report.entities.rera_ids | join(', ') or 'Not detected' }}</div>
+      </div>
+      <div class="bg-slate-50 rounded-xl p-3 border border-slate-200">
+        <div class="text-[10px] font-bold uppercase text-slate-400">Area Mentions</div>
+        <div class="font-bold text-slate-900 mt-1">{{ report.entities.area_mentions | join(', ') or 'Not detected' }}</div>
+      </div>
+      <div class="bg-slate-50 rounded-xl p-3 border border-slate-200">
+        <div class="text-[10px] font-bold uppercase text-slate-400">Values Mentioned</div>
+        <div class="font-bold text-slate-900 mt-1">{{ report.entities.amount_mentions | join(', ') or 'Not detected' }}</div>
+      </div>
+    </div>
+
+    <!-- Red Flags -->
+    {% if report.red_flags %}
+      <div class="bg-rose-50/80 border border-rose-200 rounded-2xl p-4">
+        <h4 class="text-xs font-extrabold uppercase tracking-wider text-rose-800 mb-2.5">Red Flags &amp; Caution Clauses ({{ report.red_flags | length }})</h4>
+        <div class="space-y-2.5">
+          {% for rf in report.red_flags %}
+            <div class="bg-white rounded-xl p-3 border border-rose-200 text-xs">
+              <div class="flex items-center justify-between gap-2">
+                <strong class="text-rose-900">{{ rf.title }}</strong>
+                <span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-rose-100 text-rose-800">{{ rf.severity }} Risk</span>
+              </div>
+              <p class="text-slate-600 mt-1">{{ rf.note }}</p>
+              <div class="text-[10px] text-rose-700 font-semibold mt-1">Matched terms: {{ rf.matched }}</div>
+            </div>
+          {% endfor %}
+        </div>
+      </div>
+    {% endif %}
+
+    <!-- Green Signals -->
+    {% if report.green_signals %}
+      <div class="bg-olive-50 border border-olive-200 rounded-2xl p-4">
+        <h4 class="text-xs font-extrabold uppercase tracking-wider text-olive-800 mb-2.5">Positive Title &amp; Approval Signals ({{ report.green_signals | length }})</h4>
+        <div class="space-y-2">
+          {% for gs in report.green_signals %}
+            <div class="bg-[#fffdf9] rounded-xl p-3 border border-olive-200 text-xs">
+              <strong class="text-olive-900">✓ {{ gs.title }}</strong>
+              <p class="text-slate-600 mt-0.5">{{ gs.note }}</p>
+            </div>
+          {% endfor %}
+        </div>
+      </div>
+    {% endif %}
+
+    <!-- Recommended Next Steps -->
+    <div class="bg-slate-50 border border-slate-200 rounded-2xl p-4">
+      <h4 class="text-xs font-extrabold uppercase tracking-wider text-slate-600 mb-2">Recommended Advocate &amp; Ground Next Steps</h4>
+      <ul class="space-y-1.5 text-xs text-slate-700">
+        {% for step in report.next_steps %}
+          <li class="flex items-start gap-2"><span class="font-bold text-emerald-700">→</span><span>{{ step }}</span></li>
+        {% endfor %}
+      </ul>
+    </div>
+
+    <div class="flex flex-wrap items-center justify-between gap-3 pt-2">
+      <button type="button" onclick="window.print()" class="px-4 py-2 rounded-xl border border-slate-300 text-xs font-bold text-slate-700 hover:bg-slate-50 transition">
+        Print / Save PDF Report
+      </button>
+      <a href="/agents#book-consultation" class="px-4 py-2 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-bold transition">
+        Send to Human RERA Advisor for Verification →
+      </a>
+    </div>
+  </div>
+{% endif %}

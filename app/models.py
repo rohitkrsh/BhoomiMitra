@@ -1,0 +1,81 @@
+from __future__ import annotations
+
+from typing import Optional
+from pydantic import BaseModel, Field
+
+
+class AgentOut(BaseModel):
+    id: int
+    slug: str
+    name: str
+    title: str
+    state: str
+    city: str
+    specialties: list[str]
+    languages: list[str]
+    experience_years: int
+    verified_deals: int
+    rating: float
+    rera_reg: str
+    phone: str
+    email: str
+    bio: str
+    consultation_fee_inr: int
+    avatar_initials: str
+    verified: bool
+
+
+class LandPlotCreate(BaseModel):
+    title: str = Field(..., min_length=4, max_length=140)
+    state: str = Field(..., min_length=2, max_length=60)
+    city: str = Field(..., min_length=2, max_length=60)
+    locality: str = Field(..., min_length=2, max_length=100)
+    land_type: str = Field(..., min_length=2, max_length=50)
+    area_sqft: float = Field(..., gt=0)
+    area_display: str = Field(..., min_length=2, max_length=60)
+    price_inr: int = Field(..., gt=0)
+    rera_id: str = Field(default="Pending / Verification In Progress")
+    title_status: str = Field(default="Clear Title (30-Yr EC Checked)")
+    zoning: str = Field(default="Residential (R-Zone)")
+    road_width_ft: int = Field(default=30, ge=10)
+    water_source: str = Field(default="Borewell & Municipal Line")
+    electricity: str = Field(default="3-Phase Available")
+    highlights: str = Field(default="Clear access road, Surveyed boundary")
+    description: str = Field(..., min_length=10, max_length=2000)
+    agent_id: int = Field(..., ge=1)
+    latitude: Optional[float] = Field(default=None, ge=-90, le=90)
+    longitude: Optional[float] = Field(default=None, ge=-180, le=180)
+
+
+class ConsultationCreate(BaseModel):
+    buyer_name: str = Field(..., min_length=2, max_length=100)
+    buyer_phone: str = Field(..., min_length=7, max_length=25)
+    buyer_email: str = Field(default="", max_length=120)
+    preferred_city: str = Field(default="", max_length=80)
+    budget_range: str = Field(default="₹25L - ₹75L", max_length=60)
+    land_type: str = Field(default="Residential Plot", max_length=60)
+    message: str = Field(default="", max_length=1500)
+    agent_id: Optional[int] = None
+    plot_id: Optional[int] = None
+
+
+class ConsultationStatusUpdate(BaseModel):
+    status: str = Field(..., pattern="^(New|Scheduled|In Progress|Completed)$")
+
+
+class AdvisorChatRequest(BaseModel):
+    message: str = Field(..., min_length=2, max_length=1500)
+    state: Optional[str] = None
+    budget_lakhs: Optional[float] = None
+
+
+class UnitConvertRequest(BaseModel):
+    value: float = Field(..., gt=0)
+    from_unit: str
+    price_per_sqft: Optional[float] = Field(default=None, ge=0)
+    state: str = Field(default="Maharashtra")
+
+
+class DocumentTextAnalyzeRequest(BaseModel):
+    filename: str = Field(default="pasted-land-document.txt")
+    text: str = Field(..., min_length=10, max_length=50000)
