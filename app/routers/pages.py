@@ -11,10 +11,28 @@ from markupsafe import Markup, escape
 from app.database import Database
 from app.services.advisor import generate_advisor_response
 from app.services.auth import get_current_user
-from app.services.calculator import STATE_STAMP_DUTY, UNIT_TO_SQFT, convert_land_area, format_inr
+from app.services.calculator import (
+    STATE_STAMP_DUTY,
+    UNIT_TO_SQFT,
+    calculate_plot_emi,
+    convert_land_area,
+    format_inr,
+)
 from app.services.doc_analyzer import analyze_land_document, extract_text_from_upload
 
 router = APIRouter(tags=["BhoomiMitra Pages"])
+
+FACING_OPTIONS = ["East", "North", "North-East", "West", "South"]
+POSSESSION_OPTIONS = ["Ready for Construction", "Ready to Register", "Immediate Possession"]
+SELLER_TYPE_OPTIONS = ["RERA Developer", "Direct Owner", "Authority Allotment"]
+SORT_OPTIONS = [
+    ("recommended", "Recommended"),
+    ("price_asc", "Price: Low to High"),
+    ("price_desc", "Price: High to Low"),
+    ("rate_asc", "Rate/sq.ft: Low to High"),
+    ("score_desc", "Highest Trust Score"),
+    ("area_desc", "Largest Plot Area"),
+]
 
 
 def _get_db(request: Request) -> Database:
@@ -89,15 +107,33 @@ def plots_page(
     state: Optional[str] = None,
     land_type: Optional[str] = None,
     max_budget_lakhs: Optional[str] = None,
+    min_area_sqft: Optional[str] = None,
+    facing: Optional[str] = None,
+    corner_only: Optional[str] = None,
+    gated_only: Optional[str] = None,
+    boundary_only: Optional[str] = None,
+    bank_approved_only: Optional[str] = None,
+    possession_status: Optional[str] = None,
+    seller_type: Optional[str] = None,
+    sort_by: str = "recommended",
     q: Optional[str] = None,
 ) -> HTMLResponse:
     database = _get_db(request)
-    max_price_inr = _parse_lakhs(max_budget_lakhs)
-    plots = database.list_plots(
-        state=state or None,
-        land_type=land_type or None,
-        max_price_inr=max_price_inr,
-        q=q or None,
+    plots = _query_filtered_plots(
+        database=database,
+        state=state,
+        land_type=land_type,
+        max_budget_lakhs=max_budget_lakhs,
+        min_area_sqft=min_area_sqft,
+        facing=facing,
+        corner_only=corner_only,
+        gated_only=gated_only,
+        boundary_only=boundary_only,
+        bank_approved_only=bank_approved_only,
+        possession_status=possession_status,
+        seller_type=seller_type,
+        sort_by=sort_by,
+        q=q,
     )
     return _render(
         request,
@@ -108,10 +144,24 @@ def plots_page(
             "plots_map_json": _plots_to_map_json(plots),
             "states": database.list_distinct_states(),
             "land_types": database.list_distinct_land_types(),
+            "facing_options": FACING_OPTIONS,
+            "possession_options": POSSESSION_OPTIONS,
+            "seller_type_options": SELLER_TYPE_OPTIONS,
+            "sort_options": SORT_OPTIONS,
             "selected_state": state or "",
             "selected_land_type": land_type or "",
             "selected_budget": max_budget_lakhs or "",
+            "selected_min_area": min_area_sqft or "",
+            "selected_facing": facing or "",
+            "selected_corner": _parse_flag(corner_only),
+            "selected_gated": _parse_flag(gated_only),
+            "selected_boundary": _parse_flag(boundary_only),
+            "selected_bank_approved": _parse_flag(bank_approved_only),
+            "selected_possession": possession_status or "",
+            "selected_seller_type": seller_type or "",
+            "selected_sort": sort_by or "recommended",
             "search_query": q or "",
+            "show_compare": True,
         },
     )
 
@@ -122,15 +172,33 @@ def partial_plots(
     state: Optional[str] = None,
     land_type: Optional[str] = None,
     max_budget_lakhs: Optional[str] = None,
+    min_area_sqft: Optional[str] = None,
+    facing: Optional[str] = None,
+    corner_only: Optional[str] = None,
+    gated_only: Optional[str] = None,
+    boundary_only: Optional[str] = None,
+    bank_approved_only: Optional[str] = None,
+    possession_status: Optional[str] = None,
+    seller_type: Optional[str] = None,
+    sort_by: str = "recommended",
     q: Optional[str] = None,
 ) -> HTMLResponse:
     database = _get_db(request)
-    max_price_inr = _parse_lakhs(max_budget_lakhs)
-    plots = database.list_plots(
-        state=state or None,
-        land_type=land_type or None,
-        max_price_inr=max_price_inr,
-        q=q or None,
+    plots = _query_filtered_plots(
+        database=database,
+        state=state,
+        land_type=land_type,
+        max_budget_lakhs=max_budget_lakhs,
+        min_area_sqft=min_area_sqft,
+        facing=facing,
+        corner_only=corner_only,
+        gated_only=gated_only,
+        boundary_only=boundary_only,
+        bank_approved_only=bank_approved_only,
+        possession_status=possession_status,
+        seller_type=seller_type,
+        sort_by=sort_by,
+        q=q,
     )
     return _render(
         request,
@@ -139,6 +207,32 @@ def partial_plots(
             "plots": plots,
             "plots_map_json": _plots_to_map_json(plots),
             "sync_map": True,
+            "show_compare": True,
+        },
+    )
+
+
+@router.get("/compare", response_class=HTMLResponse)
+def compare_plots_page(request: Request, ids: Optional[str] = None) -> HTMLResponse:
+    database = _get_db(request)
+    parsed_ids: list[int] = []
+    if ids:
+        for raw in ids.split(","):
+            raw = raw.strip()
+            if raw.isdigit():
+                pid = int(raw)
+                if pid not in parsed_ids:
+                    parsed_ids.append(pid)
+    compared = database.get_plots_by_ids(parsed_ids) if parsed_ids else database.list_plots(featured_only=True)[:3]
+    all_plots = database.list_plots()
+    return _render(
+        request,
+        "compare.html",
+        {
+            "active_nav": "compare",
+            "compared_plots": compared,
+            "compared_ids": [int(p["id"]) for p in compared],
+            "all_plots": all_plots,
         },
     )
 
@@ -156,9 +250,7 @@ def plot_detail_page(request: Request, plot_id: int) -> HTMLResponse:
         price_per_sqft=float(plot["price_per_sqft"]),
         state=str(plot["state"]),
     )
-    related_plots = [
-        p for p in database.list_plots(state=str(plot["state"])) if p["id"] != plot["id"]
-    ][:2]
+    emi_estimate = calculate_plot_emi(float(plot["price_inr"]))
     return _render(
         request,
         "plot_detail.html",
@@ -167,7 +259,7 @@ def plot_detail_page(request: Request, plot_id: int) -> HTMLResponse:
             "plot": plot,
             "agent": agent,
             "duty_estimate": duty_estimate,
-            "related_plots": related_plots,
+            "emi_estimate": emi_estimate,
         },
     )
 
@@ -366,6 +458,7 @@ def guides_page(request: Request) -> HTMLResponse:
         price_per_sqft=3100.0,
         state="Maharashtra",
     )
+    default_emi = calculate_plot_emi(6_800_000.0)
     checklist_items = [
         {"id": "ror", "title": "Verify Record of Rights (7/12 Utara / RTC Pahani / Patta / Khatauni)", "detail": "Confirm current owner's name, exact survey extent, and zero pending court/bank remarks."},
         {"id": "ec30", "title": "Pull 30-Year Encumbrance Certificate (EC)", "detail": "Verify nil active mortgage, lien, or double registration from the Sub-Registrar office."},
@@ -384,9 +477,93 @@ def guides_page(request: Request) -> HTMLResponse:
             "units": UNIT_TO_SQFT,
             "stamp_states": list(STATE_STAMP_DUTY.keys()),
             "conversion": default_conversion,
+            "emi": default_emi,
             "checklist_items": checklist_items,
         },
     )
+
+
+@router.post("/partials/tools/emi", response_class=HTMLResponse)
+def partial_calculate_emi(
+    request: Request,
+    property_price_inr: float = Form(...),
+    down_payment_pct: float = Form(25.0),
+    interest_rate_pct: float = Form(9.15),
+    tenure_years: int = Form(15),
+) -> HTMLResponse:
+    emi = calculate_plot_emi(
+        property_price_inr=property_price_inr,
+        down_payment_pct=down_payment_pct,
+        interest_rate_pct=interest_rate_pct,
+        tenure_years=tenure_years,
+    )
+    return _render(request, "partials/emi_result.html", {"emi": emi})
+
+
+@router.get("/post-land", response_class=HTMLResponse)
+def post_land_page(request: Request, submitted: Optional[str] = None) -> HTMLResponse:
+    return _render(
+        request,
+        "post_land.html",
+        {
+            "active_nav": "post_land",
+            "states": list(STATE_STAMP_DUTY.keys()),
+            "land_types": [
+                "NA Approved Plot",
+                "Residential Plot",
+                "Agricultural Land",
+                "Farmhouse Land",
+                "Commercial Land",
+            ],
+            "facing_options": FACING_OPTIONS,
+            "submitted_id": submitted,
+        },
+    )
+
+
+@router.post("/post-land")
+def post_land_submit(
+    request: Request,
+    owner_name: str = Form(...),
+    owner_phone: str = Form(...),
+    owner_email: str = Form(default=""),
+    seller_role: str = Form(default="Landowner"),
+    title: str = Form(...),
+    state: str = Form(...),
+    city: str = Form(...),
+    locality: str = Form(...),
+    land_type: str = Form(...),
+    area_sqft: float = Form(...),
+    area_display: str = Form(...),
+    expected_price_inr: int = Form(...),
+    facing: str = Form(default="East"),
+    is_corner: Optional[str] = Form(default=None),
+    is_gated: Optional[str] = Form(default=None),
+    rera_or_survey_no: str = Form(default=""),
+    notes: str = Form(default=""),
+) -> RedirectResponse:
+    created = _get_db(request).create_land_submission(
+        {
+            "owner_name": owner_name,
+            "owner_phone": owner_phone,
+            "owner_email": owner_email,
+            "seller_role": seller_role,
+            "title": title,
+            "state": state,
+            "city": city,
+            "locality": locality,
+            "land_type": land_type,
+            "area_sqft": area_sqft,
+            "area_display": area_display,
+            "expected_price_inr": expected_price_inr,
+            "facing": facing,
+            "is_corner": _parse_flag(is_corner),
+            "is_gated": _parse_flag(is_gated),
+            "rera_or_survey_no": rera_or_survey_no,
+            "notes": notes,
+        }
+    )
+    return RedirectResponse(url=f"/post-land?submitted={created['id']}", status_code=303)
 
 
 @router.post("/partials/tools/convert", response_class=HTMLResponse)
@@ -469,8 +646,8 @@ def agent_portal_page(request: Request, created: Optional[str] = None, scope: st
             "scope": scope,
             "stats": database.get_dashboard_stats(),
             "consultations": database.list_consultations(agent_id=filter_agent_id),
+            "submissions": database.list_land_submissions(),
             "agents": database.list_agents(),
-            "plots": database.list_plots(),
             "states": list(STATE_STAMP_DUTY.keys()),
             "land_types": [
                 "NA Approved Plot",
@@ -574,6 +751,43 @@ def _parse_float(val: Optional[str]) -> Optional[float]:
         return float(val.strip())
     except ValueError:
         return None
+
+
+def _parse_flag(val: Optional[str]) -> bool:
+    return bool(val and val.strip().lower() in {"1", "true", "on", "yes"})
+
+
+def _query_filtered_plots(
+    database: Database,
+    state: Optional[str] = None,
+    land_type: Optional[str] = None,
+    max_budget_lakhs: Optional[str] = None,
+    min_area_sqft: Optional[str] = None,
+    facing: Optional[str] = None,
+    corner_only: Optional[str] = None,
+    gated_only: Optional[str] = None,
+    boundary_only: Optional[str] = None,
+    bank_approved_only: Optional[str] = None,
+    possession_status: Optional[str] = None,
+    seller_type: Optional[str] = None,
+    sort_by: str = "recommended",
+    q: Optional[str] = None,
+) -> list[dict[str, Any]]:
+    return database.list_plots(
+        state=state or None,
+        land_type=land_type or None,
+        max_price_inr=_parse_lakhs(max_budget_lakhs),
+        min_area_sqft=_parse_float(min_area_sqft),
+        facing=facing or None,
+        corner_only=_parse_flag(corner_only),
+        gated_only=_parse_flag(gated_only),
+        boundary_only=_parse_flag(boundary_only),
+        bank_approved_only=_parse_flag(bank_approved_only),
+        possession_status=possession_status or None,
+        seller_type=seller_type or None,
+        sort_by=sort_by or "recommended",
+        q=q or None,
+    )
 
 
 def register_template_filters(templates) -> None:

@@ -5,11 +5,10 @@ from pathlib import Path
 
 import pytest
 from fastapi.testclient import TestClient
-from pypdf import PdfWriter
 
 from app.database import Database
 from app.main import create_app
-from app.services.calculator import convert_land_area, format_inr
+from app.services.calculator import calculate_plot_emi, convert_land_area, format_inr
 
 
 def _build_minimal_pdf(text_content: str) -> bytes:
@@ -57,7 +56,7 @@ def _login(client: TestClient, email: str, password: str) -> None:
 
 
 def test_public_pages_and_leaflet_map_render(client: TestClient) -> None:
-    for path in ["/", "/plots", "/plots/1", "/plots/1/report", "/agents", "/advisor", "/documents", "/guides", "/login", "/register"]:
+    for path in ["/", "/plots", "/plots/1", "/plots/1/report", "/compare", "/post-land", "/agents", "/advisor", "/documents", "/guides", "/login", "/register"]:
         resp = client.get(path)
         assert resp.status_code == 200, f"Expected 200 for {path}, got {resp.status_code}"
 
@@ -65,10 +64,14 @@ def test_public_pages_and_leaflet_map_render(client: TestClient) -> None:
     assert "leaflet.js" in plots_page
     assert "plots-leaflet-map" in plots_page
     assert "18.5913" in plots_page  # Seeded Pune coordinate
+    assert "Save Search Alert" in plots_page
 
     detail_page = client.get("/plots/1").text
     assert "detail-leaflet-map" in detail_page
     assert "Printable Legal PDF Report" in detail_page
+    assert "5-Year Locality Price Trend" in detail_page
+    assert "Locality Ratings" in detail_page
+    assert "Plot Loan EMI Calculator" in detail_page
 
 
 def test_api_health_and_seeded_inventory(client: TestClient) -> None:
@@ -270,3 +273,91 @@ def test_ai_advisor_and_land_calculators(client: TestClient) -> None:
     assert res["cost_breakdown"]["reg_fee_inr"] == 30000
     assert format_inr(6800000) == "₹68.00 Lakh"
     assert format_inr(13500000) == "₹1.35 Cr"
+
+    emi = calculate_plot_emi(property_price_inr=6_800_000, down_payment_pct=25, interest_rate_pct=9.15, tenure_years=15)
+    assert emi["loan_amount_inr"] == 5_100_000
+    assert emi["monthly_emi_inr"] > 45_000
+
+
+def test_99acres_filters_compare_emi_alerts_and_post_land(client: TestClient) -> None:
+    # 1. Granular filters + sort via API and HTMX partial
+    filtered = client.get(
+        "/api/plots",
+        params={"facing": "East", "corner_only": "true", "bank_approved_only": "true", "sort_by": "price_asc"},
+    )
+    assert filtered.status_code == 200
+    items = filtered.json()["items"]
+    assert len(items) >= 1
+    assert all(p["facing"] == "East" and p["is_corner"] and p["bank_approved"] for p in items)
+
+    # 2. Side-by-side plot comparison page & API
+    cmp_api = client.get("/api/plots/compare", params={"ids": "1,2,3"})
+    assert cmp_api.status_code == 200
+    assert cmp_api.json()["count"] == 3
+    cmp_page = client.get("/compare", params={"ids": "1,2"})
+    assert cmp_page.status_code == 200
+    assert "5-Yr Locality Growth" in cmp_page.text
+
+    # 3. EMI calculator HTMX partial & JSON API
+    emi_partial = client.post(
+        "/partials/tools/emi",
+        data={"property_price_inr": "7200000", "down_payment_pct": "25", "interest_rate_pct": "9.15", "tenure_years": "15"},
+    )
+    assert emi_partial.status_code == 200
+    assert "Estimated Monthly Plot Loan EMI" in emi_partial.text
+
+    emi_api = client.post(
+        "/api/tools/emi",
+        json={"property_price_inr": 7200000, "down_payment_pct": 25, "interest_rate_pct": 9.15, "tenure_years": 15},
+    )
+    assert emi_api.status_code == 200
+    assert emi_api.json()["ltv_pct"] == 75.0
+
+    # 4. Buyer Saved Search Alerts on /plots -> /dashboard -> delete
+    _login(client, "buyer@bhoomimitra.in", "buyer123")
+    saved = client.post(
+        "/partials/searches/save",
+        data={"state": "Maharashtra", "land_type": "NA Approved Plot", "max_budget_lakhs": "80", "facing": "East"},
+    )
+    assert saved.status_code == 200
+    assert "Alert Saved" in saved.text
+    dash = client.get("/dashboard").text
+    assert "Maharashtra" in dash
+    assert "Saved Search Alerts (1)" in dash
+    client.post("/logout", follow_redirects=False)
+
+    # 5. Post Your Land free submission + visible in Agent Portal & API
+    post_resp = client.post(
+        "/post-land",
+        data={
+            "owner_name": "Kiran Patil",
+            "owner_phone": "+91 98221 55443",
+            "owner_email": "kiran@example.com",
+            "seller_role": "Landowner",
+            "title": "East-Facing NA Plot near Baner Link Road",
+            "state": "Maharashtra",
+            "city": "Pune",
+            "locality": "Sus-Baner",
+            "land_type": "NA Approved Plot",
+            "area_sqft": "2400",
+            "area_display": "2,400 sq.ft (2.2 Guntha)",
+            "expected_price_inr": "8200000",
+            "facing": "East",
+            "is_corner": "1",
+            "is_gated": "1",
+            "rera_or_survey_no": "Survey 84/1A",
+            "notes": "Collector NA order and 30-year EC ready.",
+        },
+        follow_redirects=False,
+    )
+    assert post_resp.status_code == 303
+    assert "/post-land?submitted=" in post_resp.headers["location"]
+
+    subs_api = client.get("/api/land-submissions").json()
+    assert subs_api["count"] >= 1
+    assert any(s["owner_name"] == "Kiran Patil" for s in subs_api["items"])
+
+    _login(client, "rajesh@bhoomimitra.in", "agent123")
+    portal_html = client.get("/portal").text
+    assert "Kiran Patil" in portal_html
+    assert "East-Facing NA Plot near Baner Link Road" in portal_html

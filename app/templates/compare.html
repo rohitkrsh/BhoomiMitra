@@ -1,0 +1,194 @@
+{% extends "base.html" %}
+{% block title %}Compare Verified Land Plots Side-by-Side — BhoomiMitra{% endblock %}
+
+{% block content %}
+<section class="bg-white border-b border-slate-200">
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-9">
+    <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+      <div>
+        <span class="text-xs font-bold uppercase tracking-wider text-emerald-700">Side-by-Side Evaluation</span>
+        <h1 class="text-3xl font-extrabold text-slate-900 mt-1">Compare Verified Land Plots</h1>
+        <p class="text-sm sm:text-base text-slate-600 mt-1.5 max-w-2xl">
+          Benchmark up to 4 plots on asking price, locality fair value, 5-year appreciation, legal score, bank loan eligibility, and on-ground specs.
+        </p>
+      </div>
+      <a href="/plots" class="shrink-0 px-4 py-2.5 rounded-xl border border-slate-300 text-xs font-bold text-slate-700 hover:bg-slate-50 transition">
+        ← Back to Plots &amp; Map
+      </a>
+    </div>
+
+    <!-- Quick Plot Selector -->
+    <form action="/compare" method="get" id="compare-picker-form" class="mt-6 bg-slate-50 border border-slate-200 rounded-2xl p-4">
+      <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+        <span class="text-xs font-bold text-slate-700">Select up to 4 verified plots to compare:</span>
+        <button type="submit" class="px-4 py-1.5 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-bold transition">
+          Update Comparison
+        </button>
+      </div>
+      <input type="hidden" name="ids" id="compare-ids-input" value="{{ compared_ids | join(',') }}" />
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2">
+        {% for p in all_plots %}
+          <label class="flex items-start gap-2 p-2.5 rounded-xl bg-white border border-slate-200 hover:border-emerald-400 cursor-pointer text-xs transition">
+            <input
+              type="checkbox"
+              value="{{ p.id }}"
+              {% if p.id in compared_ids %}checked{% endif %}
+              onchange="syncComparePicker(this)"
+              class="mt-0.5 rounded text-emerald-700 focus:ring-emerald-600 compare-picker-cb"
+            />
+            <span class="min-w-0">
+              <strong class="block text-slate-900 truncate">{{ p.title }}</strong>
+              <span class="text-[11px] text-slate-500">{{ p.city }} • {{ p.price_formatted }}</span>
+            </span>
+          </label>
+        {% endfor %}
+      </div>
+    </form>
+  </div>
+</section>
+
+<section class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+  {% if compared_plots %}
+    <div class="bg-white rounded-3xl border border-slate-200 shadow-sm overflow-x-auto">
+      <table class="w-full text-left border-collapse min-w-[720px]">
+        <thead>
+          <tr class="border-b border-slate-200 bg-slate-50/70">
+            <th class="p-4 text-xs font-extrabold uppercase tracking-wider text-slate-500 w-48 align-bottom">Specification</th>
+            {% for p in compared_plots %}
+              <th class="p-4 align-top border-l border-slate-200">
+                <span class="inline-block text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-800 border border-emerald-200">{{ p.land_type }}</span>
+                <a href="/plots/{{ p.id }}" class="block text-sm font-extrabold text-slate-900 hover:text-emerald-700 mt-1.5 leading-snug">{{ p.title }}</a>
+                <div class="text-xs font-medium text-slate-500 mt-0.5">{{ p.locality }}, {{ p.city }}</div>
+              </th>
+            {% endfor %}
+          </tr>
+        </thead>
+        <tbody class="divide-y divide-slate-100 text-xs sm:text-sm">
+          <tr>
+            <td class="p-4 font-bold text-slate-600 bg-slate-50/40">Asking Price</td>
+            {% for p in compared_plots %}
+              <td class="p-4 border-l border-slate-100">
+                <div class="text-base font-extrabold text-slate-900">{{ p.price_formatted }}</div>
+                <div class="text-[11px] text-slate-500">Est. EMI {{ p.est_emi_short }}</div>
+              </td>
+            {% endfor %}
+          </tr>
+          <tr>
+            <td class="p-4 font-bold text-slate-600 bg-slate-50/40">Rate vs Locality Avg</td>
+            {% for p in compared_plots %}
+              <td class="p-4 border-l border-slate-100">
+                <div class="font-bold text-emerald-700">₹{{ "{:,}".format(p.price_per_sqft) }}/sq.ft</div>
+                <span class="inline-block mt-1 text-[11px] font-bold px-2 py-0.5 rounded-full bg-olive-50 text-olive-800 border border-olive-200">{{ p.value_badge }}</span>
+              </td>
+            {% endfor %}
+          </tr>
+          <tr>
+            <td class="p-4 font-bold text-slate-600 bg-slate-50/40">5-Yr Locality Growth</td>
+            {% for p in compared_plots %}
+              <td class="p-4 border-l border-slate-100 font-extrabold text-olive-700">+{{ p.trend_growth_pct }}% (2022–2026)</td>
+            {% endfor %}
+          </tr>
+          <tr>
+            <td class="p-4 font-bold text-slate-600 bg-slate-50/40">Trust Score</td>
+            {% for p in compared_plots %}
+              <td class="p-4 border-l border-slate-100">
+                <span class="inline-flex items-center gap-1 font-extrabold px-2.5 py-1 rounded-full bg-olive-700 text-white text-xs">{{ p.trust_score_10 }}/10</span>
+                <span class="ml-1.5 text-xs font-semibold text-slate-600">{{ p.trust_label }} ({{ p.verified_score }}/100)</span>
+              </td>
+            {% endfor %}
+          </tr>
+          <tr>
+            <td class="p-4 font-bold text-slate-600 bg-slate-50/40">Plot Area</td>
+            {% for p in compared_plots %}
+              <td class="p-4 border-l border-slate-100 font-semibold text-slate-900">{{ p.area_display }}</td>
+            {% endfor %}
+          </tr>
+          <tr>
+            <td class="p-4 font-bold text-slate-600 bg-slate-50/40">Facing &amp; Layout</td>
+            {% for p in compared_plots %}
+              <td class="p-4 border-l border-slate-100">
+                <div class="font-semibold text-slate-900">{{ p.facing }}-Facing • {{ p.road_width_ft }} ft road</div>
+                <div class="text-xs text-slate-500 mt-0.5">
+                  {{ 'Corner Plot' if p.is_corner else 'Standard Plot' }} •
+                  {{ 'Gated' if p.is_gated else 'Open Layout' }} •
+                  {{ 'Boundary Wall' if p.boundary_wall else 'Survey Pegged' }}
+                </div>
+              </td>
+            {% endfor %}
+          </tr>
+          <tr>
+            <td class="p-4 font-bold text-slate-600 bg-slate-50/40">Bank Loan &amp; Seller</td>
+            {% for p in compared_plots %}
+              <td class="p-4 border-l border-slate-100">
+                <div class="font-bold {% if p.bank_approved %}text-olive-700{% else %}text-amber-700{% endif %}">
+                  {{ '✓ Bank Loan Approved' if p.bank_approved else 'Self-Funded / Agri' }}
+                </div>
+                <div class="text-xs text-slate-500 mt-0.5">{{ p.seller_type }} • {{ p.possession_status }}</div>
+              </td>
+            {% endfor %}
+          </tr>
+          <tr>
+            <td class="p-4 font-bold text-slate-600 bg-slate-50/40">Title &amp; RERA</td>
+            {% for p in compared_plots %}
+              <td class="p-4 border-l border-slate-100">
+                <div class="text-xs font-bold text-slate-900">{{ p.title_status }}</div>
+                <div class="text-[11px] text-slate-500 mt-0.5">{{ p.rera_id }}</div>
+              </td>
+            {% endfor %}
+          </tr>
+          <tr>
+            <td class="p-4 font-bold text-slate-600 bg-slate-50/40">Locality Rating</td>
+            {% for p in compared_plots %}
+              <td class="p-4 border-l border-slate-100">
+                {% if p.locality_ratings and p.locality_ratings.overall %}
+                  <span class="font-extrabold text-amber-700">★ {{ p.locality_ratings.overall }}/5</span>
+                  <span class="text-xs text-slate-500">({{ p.locality_ratings.reviews_count }} reviews)</span>
+                {% else %}
+                  <span class="text-xs text-slate-400">N/A</span>
+                {% endif %}
+              </td>
+            {% endfor %}
+          </tr>
+          <tr>
+            <td class="p-4 font-bold text-slate-600 bg-slate-50/40">Utilities</td>
+            {% for p in compared_plots %}
+              <td class="p-4 border-l border-slate-100 text-xs text-slate-700">
+                <div><strong>Water:</strong> {{ p.water_source }}</div>
+                <div class="mt-0.5"><strong>Power:</strong> {{ p.electricity }}</div>
+              </td>
+            {% endfor %}
+          </tr>
+          <tr class="bg-slate-50/50">
+            <td class="p-4 font-bold text-slate-600">Next Step</td>
+            {% for p in compared_plots %}
+              <td class="p-4 border-l border-slate-100">
+                <a href="/plots/{{ p.id }}" class="inline-block px-4 py-2 rounded-xl bg-slate-900 hover:bg-emerald-700 text-white text-xs font-bold transition">
+                  Inspect Legal Docket →
+                </a>
+              </td>
+            {% endfor %}
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  {% else %}
+    <div class="bg-white rounded-3xl border border-slate-200 p-10 text-center">
+      <h3 class="text-lg font-bold text-slate-900">Select at least 2 plots above to compare</h3>
+      <p class="text-sm text-slate-600 mt-1">Pick any verified plots to benchmark pricing, locality trends, and legal approvals.</p>
+    </div>
+  {% endif %}
+</section>
+
+<script>
+  function syncComparePicker(changed) {
+    const checked = Array.from(document.querySelectorAll('.compare-picker-cb:checked'));
+    if (checked.length > 4) {
+      changed.checked = false;
+      return;
+    }
+    const ids = Array.from(document.querySelectorAll('.compare-picker-cb:checked')).map(c => c.value);
+    const input = document.getElementById('compare-ids-input');
+    if (input) input.value = ids.join(',');
+  }
+</script>
+{% endblock %}

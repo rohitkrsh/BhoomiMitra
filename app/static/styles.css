@@ -1,15 +1,7 @@
 /* BhoomiMitra — Warm Terracotta & Royal Sandstone Editorial Theme */
 :root {
   --bm-bg: #faf6f0;
-  --bm-surface: #fffdf9;
-  --bm-border: #e7dfd3;
   --bm-ink: #1c1917;
-  --bm-muted: #57534e;
-  --bm-terracotta: #a63d1f;
-  --bm-terracotta-dark: #7c2d12;
-  --bm-terracotta-soft: #fdf2ec;
-  --bm-gold: #b45309;
-  --bm-olive: #3f6212;
 }
 
 body {
@@ -33,12 +25,6 @@ h1, h2, .font-serif-display {
     linear-gradient(to right, rgba(120, 96, 72, 0.06) 1px, transparent 1px),
     linear-gradient(to bottom, rgba(120, 96, 72, 0.06) 1px, transparent 1px);
   background-size: 100% 100%, 100% 100%, 100% 100%, 36px 36px, 36px 36px;
-}
-
-/* Warm editorial card elevation */
-.bm-card {
-  background-color: var(--bm-surface);
-  border-color: var(--bm-border);
 }
 
 .htmx-indicator {

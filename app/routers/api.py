@@ -10,12 +10,14 @@ from app.models import (
     ConsultationCreate,
     ConsultationStatusUpdate,
     DocumentTextAnalyzeRequest,
+    EmiCalculateRequest,
     LandPlotCreate,
+    LandSubmissionCreate,
     UnitConvertRequest,
 )
 from app.services.advisor import generate_advisor_response
 from app.services.auth import get_current_user
-from app.services.calculator import convert_land_area
+from app.services.calculator import calculate_plot_emi, convert_land_area
 from app.services.doc_analyzer import analyze_land_document, extract_text_from_upload
 
 router = APIRouter(prefix="/api", tags=["BhoomiMitra API"])
@@ -47,6 +49,15 @@ def api_list_plots(
     city: Optional[str] = None,
     land_type: Optional[str] = None,
     max_price_inr: Optional[int] = None,
+    min_area_sqft: Optional[float] = None,
+    facing: Optional[str] = None,
+    corner_only: bool = False,
+    gated_only: bool = False,
+    boundary_only: bool = False,
+    bank_approved_only: bool = False,
+    possession_status: Optional[str] = None,
+    seller_type: Optional[str] = None,
+    sort_by: str = "recommended",
     q: Optional[str] = None,
 ) -> dict[str, object]:
     plots = _get_db(request).list_plots(
@@ -54,9 +65,25 @@ def api_list_plots(
         city=city,
         land_type=land_type,
         max_price_inr=max_price_inr,
+        min_area_sqft=min_area_sqft,
+        facing=facing,
+        corner_only=corner_only,
+        gated_only=gated_only,
+        boundary_only=boundary_only,
+        bank_approved_only=bank_approved_only,
+        possession_status=possession_status,
+        seller_type=seller_type,
+        sort_by=sort_by,
         q=q,
     )
     return {"count": len(plots), "items": plots}
+
+
+@router.get("/plots/compare")
+def api_compare_plots(request: Request, ids: str = "") -> dict[str, object]:
+    plot_ids = [int(x.strip()) for x in ids.split(",") if x.strip().isdigit()]
+    items = _get_db(request).get_plots_by_ids(plot_ids)
+    return {"count": len(items), "items": items}
 
 
 @router.get("/plots/{plot_id}")
@@ -139,6 +166,30 @@ def api_convert_units(payload: UnitConvertRequest) -> dict[str, object]:
         price_per_sqft=payload.price_per_sqft,
         state=payload.state,
     )
+
+
+@router.post("/tools/emi")
+def api_calculate_emi(payload: EmiCalculateRequest) -> dict[str, object]:
+    return calculate_plot_emi(
+        property_price_inr=payload.property_price_inr,
+        down_payment_pct=payload.down_payment_pct,
+        interest_rate_pct=payload.interest_rate_pct,
+        tenure_years=payload.tenure_years,
+    )
+
+
+@router.get("/land-submissions")
+def api_list_land_submissions(request: Request) -> dict[str, object]:
+    items = _get_db(request).list_land_submissions()
+    return {"count": len(items), "items": items}
+
+
+@router.post("/land-submissions", status_code=201)
+def api_create_land_submission(
+    request: Request,
+    payload: LandSubmissionCreate,
+) -> dict[str, object]:
+    return _get_db(request).create_land_submission(payload.model_dump())
 
 
 @router.post("/documents/analyze")

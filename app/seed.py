@@ -3,7 +3,7 @@ from __future__ import annotations
 import json
 from datetime import datetime, timezone
 
-from app.database import Database, SEEDED_PLOT_COORDS
+from app.database import Database, SEEDED_PLOT_COORDS, SEEDED_PLOT_ENRICHMENT
 from app.services.auth import hash_password
 
 
@@ -472,6 +472,7 @@ def _seed_core_inventory(database: Database) -> None:
         for p in plots:
             price_per_sqft = int(round(p["price_inr"] / p["area_sqft"]))
             lat, lng = SEEDED_PLOT_COORDS.get(p["slug"], (20.5937, 78.9629))
+            meta = SEEDED_PLOT_ENRICHMENT.get(p["slug"], {})
             conn.execute(
                 """
                 INSERT INTO land_plots (
@@ -480,8 +481,12 @@ def _seed_core_inventory(database: Database) -> None:
                     rera_id, title_status, legal_docs_json, zoning,
                     road_width_ft, water_source, electricity, highlights_json,
                     description, verified_score, agent_id, is_featured,
-                    accent_theme, latitude, longitude, created_at
-                ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+                    accent_theme, latitude, longitude,
+                    facing, is_corner, is_gated, boundary_wall,
+                    possession_status, seller_type, bank_approved,
+                    locality_avg_sqft, landmarks_json, locality_ratings_json, price_trend_json,
+                    created_at
+                ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
                 """,
                 (
                     p["slug"],
@@ -509,6 +514,17 @@ def _seed_core_inventory(database: Database) -> None:
                     p["accent_theme"],
                     lat,
                     lng,
+                    meta.get("facing", "East"),
+                    meta.get("is_corner", 0),
+                    meta.get("is_gated", 1),
+                    meta.get("boundary_wall", 1),
+                    meta.get("possession_status", "Ready for Construction"),
+                    meta.get("seller_type", "RERA Developer"),
+                    meta.get("bank_approved", 1),
+                    meta.get("locality_avg_sqft", price_per_sqft),
+                    json.dumps(meta.get("landmarks", [])),
+                    json.dumps(meta.get("locality_ratings", {})),
+                    json.dumps(meta.get("price_trend", [])),
                     now_iso,
                 ),
             )

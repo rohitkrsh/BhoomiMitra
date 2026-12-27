@@ -1,6 +1,6 @@
 from __future__ import annotations
 
-from typing import Optional
+from urllib.parse import urlencode
 
 from fastapi import APIRouter, Form, Request
 from fastapi.responses import HTMLResponse, RedirectResponse
@@ -186,6 +186,7 @@ def buyer_dashboard(request: Request):
     database = request.app.state.db
     uid = int(current_user["id"])
     saved_plots = database.list_saved_plots(uid)
+    saved_searches = database.list_saved_searches(uid)
     consultations = database.list_consultations(user_id=uid, buyer_email=str(current_user["email"]))
     doc_scans = database.list_document_analyses(user_id=uid, limit=6)
     return request.app.state.templates.TemplateResponse(
@@ -196,10 +197,65 @@ def buyer_dashboard(request: Request):
             "current_user": current_user,
             "saved_plots": saved_plots,
             "saved_plot_ids": {int(p["id"]) for p in saved_plots},
+            "saved_searches": saved_searches,
             "consultations": consultations,
             "doc_scans": doc_scans,
         },
     )
+
+
+@router.post("/partials/searches/save", response_class=HTMLResponse)
+def save_search_alert(
+    request: Request,
+    state: str = Form(default=""),
+    land_type: str = Form(default=""),
+    max_budget_lakhs: str = Form(default=""),
+    q: str = Form(default=""),
+    facing: str = Form(default=""),
+    min_area_sqft: str = Form(default=""),
+    sort_by: str = Form(default="recommended"),
+) -> HTMLResponse:
+    current_user = get_current_user(request)
+    if not current_user:
+        return HTMLResponse(
+            '<a href="/login?next=/plots" class="inline-flex items-center gap-1.5 text-xs font-bold px-3 py-1.5 rounded-xl bg-amber-50 border border-amber-300 text-amber-900 hover:bg-amber-100 transition">Sign in to Save Alert</a>'
+        )
+    params = {
+        k: v.strip()
+        for k, v in {
+            "state": state,
+            "land_type": land_type,
+            "max_budget_lakhs": max_budget_lakhs,
+            "q": q,
+            "facing": facing,
+            "min_area_sqft": min_area_sqft,
+            "sort_by": sort_by if sort_by and sort_by != "recommended" else "",
+        }.items()
+        if v and v.strip()
+    }
+    label_parts = [p for p in [state or "All India", land_type or "All Plots", f"≤ ₹{max_budget_lakhs}L" if max_budget_lakhs else "", facing and f"{facing}-facing", q] if p]
+    label = " • ".join(label_parts)
+    query_string = urlencode(params)
+    request.app.state.db.create_saved_search(
+        user_id=int(current_user["id"]),
+        label=label,
+        query_string=query_string,
+        state=state,
+        land_type=land_type,
+        max_budget_lakhs=max_budget_lakhs,
+    )
+    return HTMLResponse(
+        '<span class="inline-flex items-center gap-1.5 text-xs font-bold px-3 py-1.5 rounded-xl bg-olive-50 border border-olive-200 text-olive-800">✓ Alert Saved to Dashboard</span>'
+    )
+
+
+@router.post("/dashboard/searches/{search_id}/delete")
+def delete_saved_search_alert(request: Request, search_id: int) -> RedirectResponse:
+    current_user = get_current_user(request)
+    if not current_user:
+        return RedirectResponse(url="/login?next=/dashboard", status_code=303)
+    request.app.state.db.delete_saved_search(search_id, int(current_user["id"]))
+    return RedirectResponse(url="/dashboard", status_code=303)
 
 
 @router.post("/partials/plots/{plot_id}/save", response_class=HTMLResponse)

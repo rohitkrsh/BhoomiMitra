@@ -61,6 +61,28 @@
         </div>
 
         <div class="p-6 sm:p-8 space-y-6">
+          <!-- Plot Specifications Strip (99acres-style) -->
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 text-xs">
+            <div class="rounded-xl bg-slate-50 border border-slate-200 p-3">
+              <div class="text-slate-500 font-semibold">Facing &amp; Corner</div>
+              <div class="font-extrabold text-slate-900 mt-0.5">{{ plot.facing }} • {{ 'Corner' if plot.is_corner else 'Standard' }}</div>
+            </div>
+            <div class="rounded-xl bg-slate-50 border border-slate-200 p-3">
+              <div class="text-slate-500 font-semibold">Security &amp; Wall</div>
+              <div class="font-extrabold text-slate-900 mt-0.5">{{ 'Gated' if plot.is_gated else 'Open' }} • {{ 'Boundary Wall' if plot.boundary_wall else 'Demarcated' }}</div>
+            </div>
+            <div class="rounded-xl bg-slate-50 border border-slate-200 p-3">
+              <div class="text-slate-500 font-semibold">Possession &amp; Seller</div>
+              <div class="font-extrabold text-slate-900 mt-0.5">{{ plot.possession_status }}</div>
+              <div class="text-[11px] text-slate-500">{{ plot.seller_type }}</div>
+            </div>
+            <div class="rounded-xl bg-slate-50 border border-slate-200 p-3">
+              <div class="text-slate-500 font-semibold">Bank Loan &amp; Value</div>
+              <div class="font-extrabold {% if plot.bank_approved %}text-olive-700{% else %}text-amber-700{% endif %} mt-0.5">{{ 'Bank Approved' if plot.bank_approved else 'Self-Funded' }}</div>
+              <div class="text-[11px] text-emerald-700 font-semibold">{{ plot.value_badge }}</div>
+            </div>
+          </div>
+
           <div>
             <h2 class="text-lg font-bold text-slate-900">About This Land Parcel</h2>
             <p class="mt-2 text-sm sm:text-base text-slate-600 leading-relaxed">{{ plot.description }}</p>
@@ -126,6 +148,100 @@
             </div>
           </div>
 
+          <!-- 5-Year Price Trend & Locality Ratings (99acres-style Insights) -->
+          {% if plot.price_trend %}
+          <div class="rounded-2xl border border-slate-200 p-5 bg-slate-50/60 space-y-4">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <h3 class="font-bold text-slate-900 text-base">5-Year Locality Price Trend ({{ plot.locality }})</h3>
+                <p class="text-xs text-slate-500">
+                  Asking ₹{{ "{:,}".format(plot.price_per_sqft) }}/sq.ft vs Locality Avg ₹{{ "{:,}".format(plot.locality_avg_sqft) }}/sq.ft
+                  ({{ '+' if plot.price_vs_avg_pct > 0 else '' }}{{ plot.price_vs_avg_pct }}%)
+                </p>
+              </div>
+              <span class="text-xs font-extrabold px-3 py-1 rounded-full bg-olive-100 text-olive-900">
+                +{{ plot.trend_growth_pct }}% Appreciation (2022–2026)
+              </span>
+            </div>
+            {% set max_rate = plot.price_trend | map(attribute='rate') | max %}
+            <div class="grid grid-cols-5 gap-3 items-end pt-3">
+              {% for pt in plot.price_trend %}
+                {% set pct = ((pt.rate / max_rate) * 100) | round | int if max_rate else 50 %}
+                <div class="text-center">
+                  <div class="text-[11px] font-bold text-slate-700 mb-1">₹{{ "{:,}".format(pt.rate) }}</div>
+                  <div class="h-24 flex items-end justify-center">
+                    <div class="w-full max-w-[44px] rounded-t-lg {% if loop.last %}bg-emerald-700{% else %}bg-emerald-300{% endif %}" style="height: {{ pct }}%"></div>
+                  </div>
+                  <div class="text-[11px] font-semibold text-slate-500 mt-1.5">{{ pt.year }}</div>
+                </div>
+              {% endfor %}
+            </div>
+          </div>
+          {% endif %}
+
+          {% if plot.landmarks %}
+          <div>
+            <h3 class="text-sm font-bold uppercase tracking-wider text-slate-500 mb-3">Nearby Landmarks &amp; Connectivity</h3>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+              {% for lm in plot.landmarks %}
+                <div class="rounded-xl border border-slate-200 p-3 flex items-center justify-between gap-2 bg-white">
+                  <div>
+                    <div class="text-xs font-extrabold text-slate-900">{{ lm.name }}</div>
+                    <div class="text-[11px] text-slate-500">{{ lm.type }}</div>
+                  </div>
+                  <div class="text-right shrink-0">
+                    <div class="text-xs font-extrabold text-emerald-700">{{ lm.distance }}</div>
+                    <div class="text-[10px] font-semibold text-slate-500">{{ lm.time }}</div>
+                  </div>
+                </div>
+              {% endfor %}
+            </div>
+          </div>
+          {% endif %}
+
+          {% if plot.locality_ratings and plot.locality_ratings.overall %}
+          {% set lr = plot.locality_ratings %}
+          <div class="rounded-2xl border border-slate-200 p-5 space-y-4">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <h3 class="font-bold text-slate-900 text-base">Locality Ratings &amp; Buyer Reviews</h3>
+                <p class="text-xs text-slate-500">Based on {{ lr.reviews_count }} verified local resident &amp; buyer assessments</p>
+              </div>
+              <span class="text-sm font-extrabold px-3 py-1 rounded-full bg-amber-50 text-amber-800 border border-amber-200">
+                ★ {{ lr.overall }} / 5.0
+              </span>
+            </div>
+            <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 text-xs">
+              {% for label, score in [('Connectivity', lr.connectivity), ('Water & Power', lr.water_power), ('Safety', lr.safety), ('Growth Potential', lr.growth)] %}
+                <div class="bg-slate-50 rounded-xl p-3 border border-slate-100">
+                  <div class="flex justify-between font-bold text-slate-700"><span>{{ label }}</span><span>{{ score }}</span></div>
+                  <div class="w-full h-1.5 bg-slate-200 rounded-full mt-2 overflow-hidden">
+                    <div class="h-full bg-emerald-600 rounded-full" style="width: {{ ((score / 5) * 100) | round | int }}%"></div>
+                  </div>
+                </div>
+              {% endfor %}
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
+              <div class="rounded-xl bg-olive-50 border border-olive-200 p-3.5">
+                <div class="font-extrabold text-olive-900 mb-1.5">What Buyers Like</div>
+                <ul class="space-y-1 text-slate-700">
+                  {% for pro in lr.pros %}
+                    <li class="flex items-start gap-1.5"><span class="text-olive-700 font-bold">+</span><span>{{ pro }}</span></li>
+                  {% endfor %}
+                </ul>
+              </div>
+              <div class="rounded-xl bg-amber-50/70 border border-amber-200 p-3.5">
+                <div class="font-extrabold text-amber-900 mb-1.5">Things to Keep in Mind</div>
+                <ul class="space-y-1 text-slate-700">
+                  {% for con in lr.cons %}
+                    <li class="flex items-start gap-1.5"><span class="text-amber-700 font-bold">!</span><span>{{ con }}</span></li>
+                  {% endfor %}
+                </ul>
+              </div>
+            </div>
+          </div>
+          {% endif %}
+
           <!-- Estimated Closing Cost Breakdown -->
           {% if duty_estimate.cost_breakdown %}
           <div class="bg-slate-50 rounded-2xl border border-slate-200 p-5">
@@ -151,6 +267,45 @@
             </div>
           </div>
           {% endif %}
+
+          <!-- Interactive Plot Loan EMI Calculator -->
+          <div class="rounded-2xl border border-slate-200 p-5 space-y-4">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <h3 class="font-bold text-slate-900 text-base">Plot Loan EMI Calculator</h3>
+                <p class="text-xs text-slate-500">Customize down payment, interest rate, and tenure for this parcel.</p>
+              </div>
+              <a href="/compare?ids={{ plot.id }}" class="text-xs font-bold text-emerald-700 hover:underline">Compare with other plots →</a>
+            </div>
+            <form
+              hx-post="/partials/tools/emi"
+              hx-target="#detail-emi-output"
+              hx-trigger="submit, change"
+              class="grid grid-cols-2 sm:grid-cols-4 gap-3 text-xs"
+            >
+              <div>
+                <label class="block font-bold text-slate-600 mb-1">Plot Price (₹)</label>
+                <input type="number" name="property_price_inr" value="{{ plot.price_inr }}" min="100000" step="50000" class="w-full rounded-xl border border-slate-300 px-3 py-2 font-semibold focus:outline-none focus:ring-2 focus:ring-emerald-600" />
+              </div>
+              <div>
+                <label class="block font-bold text-slate-600 mb-1">Down Payment (%)</label>
+                <input type="number" name="down_payment_pct" value="25" min="10" max="80" step="5" class="w-full rounded-xl border border-slate-300 px-3 py-2 font-semibold focus:outline-none focus:ring-2 focus:ring-emerald-600" />
+              </div>
+              <div>
+                <label class="block font-bold text-slate-600 mb-1">Interest (% p.a.)</label>
+                <input type="number" name="interest_rate_pct" value="9.15" min="5" max="18" step="0.1" class="w-full rounded-xl border border-slate-300 px-3 py-2 font-semibold focus:outline-none focus:ring-2 focus:ring-emerald-600" />
+              </div>
+              <div>
+                <label class="block font-bold text-slate-600 mb-1">Tenure (Years)</label>
+                <input type="number" name="tenure_years" value="15" min="1" max="25" class="w-full rounded-xl border border-slate-300 px-3 py-2 font-semibold focus:outline-none focus:ring-2 focus:ring-emerald-600" />
+              </div>
+            </form>
+            <div id="detail-emi-output">
+              {% with emi=emi_estimate %}
+                {% include "partials/emi_result.html" %}
+              {% endwith %}
+            </div>
+          </div>
         </div>
       </div>
     </div>

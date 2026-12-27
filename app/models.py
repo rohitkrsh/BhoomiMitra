@@ -4,27 +4,6 @@ from typing import Optional
 from pydantic import BaseModel, Field
 
 
-class AgentOut(BaseModel):
-    id: int
-    slug: str
-    name: str
-    title: str
-    state: str
-    city: str
-    specialties: list[str]
-    languages: list[str]
-    experience_years: int
-    verified_deals: int
-    rating: float
-    rera_reg: str
-    phone: str
-    email: str
-    bio: str
-    consultation_fee_inr: int
-    avatar_initials: str
-    verified: bool
-
-
 class LandPlotCreate(BaseModel):
     title: str = Field(..., min_length=4, max_length=140)
     state: str = Field(..., min_length=2, max_length=60)
@@ -79,3 +58,30 @@ class UnitConvertRequest(BaseModel):
 class DocumentTextAnalyzeRequest(BaseModel):
     filename: str = Field(default="pasted-land-document.txt")
     text: str = Field(..., min_length=10, max_length=50000)
+
+
+class EmiCalculateRequest(BaseModel):
+    property_price_inr: float = Field(..., ge=100000)
+    down_payment_pct: float = Field(default=25.0, ge=10.0, le=80.0)
+    interest_rate_pct: float = Field(default=9.15, ge=1.0, le=20.0)
+    tenure_years: int = Field(default=15, ge=1, le=25)
+
+
+class LandSubmissionCreate(BaseModel):
+    owner_name: str = Field(..., min_length=2, max_length=100)
+    owner_phone: str = Field(..., min_length=7, max_length=25)
+    owner_email: str = Field(default="", max_length=120)
+    seller_role: str = Field(default="Landowner", max_length=50)
+    title: str = Field(..., min_length=4, max_length=140)
+    state: str = Field(..., min_length=2, max_length=60)
+    city: str = Field(..., min_length=2, max_length=60)
+    locality: str = Field(..., min_length=2, max_length=100)
+    land_type: str = Field(..., min_length=2, max_length=50)
+    area_sqft: float = Field(..., gt=0)
+    area_display: str = Field(..., min_length=2, max_length=60)
+    expected_price_inr: int = Field(..., gt=0)
+    facing: str = Field(default="East", max_length=30)
+    is_corner: bool = False
+    is_gated: bool = False
+    rera_or_survey_no: str = Field(default="", max_length=100)
+    notes: str = Field(default="", max_length=1500)

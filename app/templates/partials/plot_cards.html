@@ -1,5 +1,5 @@
 {% if plots %}
-  <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-2 gap-6 animate-fade-in">
+  <div class="grid grid-cols-1 md:grid-cols-2 gap-6 animate-fade-in">
     {% for plot in plots %}
       <article class="bg-white rounded-3xl border border-slate-200/90 shadow-sm hover:shadow-md hover:border-emerald-300 transition overflow-hidden flex flex-col justify-between">
         <div>
@@ -10,8 +10,8 @@
               <span class="text-[11px] font-bold text-slate-600">{{ plot.city }}, {{ plot.state }}</span>
             </div>
             <div class="flex items-center gap-2 shrink-0">
-              <span class="text-[11px] font-extrabold px-2.5 py-1 rounded-full bg-olive-700 text-white">
-                Score {{ plot.verified_score }}/100
+              <span class="text-[11px] font-extrabold px-2.5 py-1 rounded-full bg-olive-700 text-white" title="Verified Score {{ plot.verified_score }}/100">
+                {{ plot.trust_score_10 }}/10 • {{ plot.trust_label }}
               </span>
               {% with plot_id=plot.id, is_saved=(saved_plot_ids is defined and plot.id in saved_plot_ids) %}
                 {% include "partials/save_plot_btn.html" %}
@@ -20,17 +20,33 @@
           </div>
 
           <div class="p-5 sm:p-6">
-            <a href="/plots/{{ plot.id }}" class="block group">
-              <h3 class="text-lg font-extrabold text-slate-900 group-hover:text-emerald-700 transition leading-snug">
-                {{ plot.title }}
-              </h3>
-            </a>
-            <p class="text-xs font-medium text-slate-500 mt-1">{{ plot.locality }} • {{ plot.road_width_ft }} ft road</p>
+            <div class="flex items-start justify-between gap-2">
+              <a href="/plots/{{ plot.id }}" class="block group">
+                <h3 class="text-lg font-extrabold text-slate-900 group-hover:text-emerald-700 transition leading-snug">
+                  {{ plot.title }}
+                </h3>
+              </a>
+              <span class="shrink-0 text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-amber-50 text-amber-800 border border-amber-200">
+                {{ plot.value_badge }}
+              </span>
+            </div>
+            <p class="text-xs font-medium text-slate-500 mt-1">{{ plot.locality }} • {{ plot.road_width_ft }} ft road • {{ plot.possession_status }}</p>
+
+            <!-- 99acres-style Spec Chips -->
+            <div class="mt-3 flex flex-wrap gap-1.5 text-[11px] font-semibold">
+              <span class="px-2 py-0.5 rounded-md bg-slate-100 text-slate-700">{{ plot.facing }}-Facing</span>
+              {% if plot.is_corner %}<span class="px-2 py-0.5 rounded-md bg-emerald-50 text-emerald-800 border border-emerald-200">Corner Plot</span>{% endif %}
+              {% if plot.is_gated %}<span class="px-2 py-0.5 rounded-md bg-slate-100 text-slate-700">Gated</span>{% endif %}
+              {% if plot.boundary_wall %}<span class="px-2 py-0.5 rounded-md bg-slate-100 text-slate-700">Boundary Wall</span>{% endif %}
+              {% if plot.bank_approved %}<span class="px-2 py-0.5 rounded-md bg-olive-50 text-olive-800 border border-olive-200">Bank Loan Approved</span>{% endif %}
+              <span class="px-2 py-0.5 rounded-md bg-slate-100 text-slate-600">{{ plot.seller_type }}</span>
+            </div>
 
             <div class="mt-4 grid grid-cols-3 gap-2.5 bg-slate-50 rounded-2xl p-3 border border-slate-100">
               <div>
                 <div class="text-[10px] font-bold uppercase text-slate-400">Price</div>
-                <div class="text-sm sm:text-base font-extrabold text-slate-900">{{ plot.price_inr | inr }}</div>
+                <div class="text-sm sm:text-base font-extrabold text-slate-900">{{ plot.price_formatted }}</div>
+                <div class="text-[10px] font-semibold text-slate-500">EMI ~{{ plot.est_emi_short }}</div>
               </div>
               <div>
                 <div class="text-[10px] font-bold uppercase text-slate-400">Area</div>
@@ -39,6 +55,9 @@
               <div>
                 <div class="text-[10px] font-bold uppercase text-slate-400">Rate</div>
                 <div class="text-xs sm:text-sm font-bold text-emerald-700">₹{{ "{:,}".format(plot.price_per_sqft) }}/sf</div>
+                {% if plot.trend_growth_pct > 0 %}
+                  <div class="text-[10px] font-bold text-olive-700">+{{ plot.trend_growth_pct }}% (5y)</div>
+                {% endif %}
               </div>
             </div>
 
@@ -55,8 +74,22 @@
         </div>
 
         <div class="px-5 sm:px-6 py-4 bg-slate-50/70 border-t border-slate-100 flex items-center justify-between gap-3">
-          <div class="text-xs text-slate-600">
-            Advisor: <strong class="text-slate-900">{{ plot.agent_name }}</strong>
+          <div class="flex items-center gap-3">
+            {% if show_compare %}
+              <label class="inline-flex items-center gap-1.5 text-xs font-bold text-slate-700 cursor-pointer select-none">
+                <input
+                  type="checkbox"
+                  value="{{ plot.id }}"
+                  data-plot-title="{{ plot.title }}"
+                  onchange="toggleComparePlot(this)"
+                  class="rounded text-emerald-700 focus:ring-emerald-600 compare-card-cb"
+                />
+                Compare
+              </label>
+            {% endif %}
+            <div class="text-xs text-slate-600">
+              Advisor: <strong class="text-slate-900">{{ plot.agent_name }}</strong>
+            </div>
           </div>
           <a href="/plots/{{ plot.id }}" class="inline-flex items-center gap-1 px-4 py-2 rounded-xl bg-slate-900 hover:bg-emerald-700 text-white text-xs font-bold transition">
             Inspect Legal Docket →
@@ -80,6 +113,9 @@
 <script>
   if (typeof window.updatePlotsMap === 'function') {
     window.updatePlotsMap({{ plots_map_json | safe }});
+  }
+  if (typeof window.syncCompareCheckboxes === 'function') {
+    window.syncCompareCheckboxes();
   }
 </script>
 {% endif %}
