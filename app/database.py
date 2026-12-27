@@ -670,11 +670,11 @@ class Database:
             d["trend_growth_pct"] = 0.0
 
         emi_info = calculate_plot_emi(float(d["price_inr"]))
-        d["est_emi_monthly_inr"] = emi_info["monthly_emi_inr"]
+        monthly_emi = emi_info["monthly_emi_inr"]
         d["est_emi_short"] = (
-            f"₹{emi_info['monthly_emi_inr'] / 1000:.0f}K/mo"
-            if emi_info["monthly_emi_inr"] >= 1000
-            else f"₹{emi_info['monthly_emi_inr']}/mo"
+            f"₹{monthly_emi / 1000:.0f}K/mo"
+            if monthly_emi >= 1000
+            else f"₹{monthly_emi}/mo"
         )
         d["price_formatted"] = format_inr(d["price_inr"])
         return d

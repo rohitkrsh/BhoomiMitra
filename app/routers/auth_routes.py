@@ -110,7 +110,6 @@ def register_submit(
     password: str = Form(...),
     role: str = Form("buyer"),
     city: str = Form(default="Gaya"),
-    state: str = Form(default="Bihar"),
 ):
     database = request.app.state.db
     clean_role = "agent" if role in {"agent", "advisor"} else "buyer"
@@ -208,7 +207,6 @@ def buyer_dashboard(request: Request):
 def save_search_alert(
     request: Request,
     city: str = Form(default=""),
-    state: str = Form(default=""),
     land_type: str = Form(default=""),
     max_budget_lakhs: str = Form(default=""),
     q: str = Form(default=""),
@@ -225,7 +223,6 @@ def save_search_alert(
         k: v.strip()
         for k, v in {
             "city": city,
-            "state": state,
             "land_type": land_type,
             "max_budget_lakhs": max_budget_lakhs,
             "q": q,

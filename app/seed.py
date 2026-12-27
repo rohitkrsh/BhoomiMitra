@@ -232,7 +232,6 @@ def _seed_core_inventory(database: Database) -> None:
                 "verified_score": 96,
                 "agent_slug": "priya-verma-bodhgaya",
                 "is_featured": 1,
-                "accent_theme": "emerald",
             },
             {
                 "slug": "gaya-airport-cherki-road-plots",
@@ -265,7 +264,6 @@ def _seed_core_inventory(database: Database) -> None:
                 "verified_score": 95,
                 "agent_slug": "rajeshwar-sinha-gaya",
                 "is_featured": 1,
-                "accent_theme": "teal",
             },
             {
                 "slug": "chandauti-tekari-road-corner-plot",
@@ -298,7 +296,6 @@ def _seed_core_inventory(database: Database) -> None:
                 "verified_score": 94,
                 "agent_slug": "rajeshwar-sinha-gaya",
                 "is_featured": 1,
-                "accent_theme": "amber",
             },
             {
                 "slug": "manpur-buniyadganj-gated-plots",
@@ -331,7 +328,6 @@ def _seed_core_inventory(database: Database) -> None:
                 "verified_score": 92,
                 "agent_slug": "santosh-singh-manpur",
                 "is_featured": 1,
-                "accent_theme": "sky",
             },
             {
                 "slug": "dobhi-nh19-commercial-logistics-land",
@@ -364,7 +360,6 @@ def _seed_core_inventory(database: Database) -> None:
                 "verified_score": 93,
                 "agent_slug": "amitabh-ranjan-dobhi",
                 "is_featured": 0,
-                "accent_theme": "indigo",
             },
             {
                 "slug": "bodh-gaya-sujata-farmhouse-orchard",
@@ -397,7 +392,6 @@ def _seed_core_inventory(database: Database) -> None:
                 "verified_score": 92,
                 "agent_slug": "priya-verma-bodhgaya",
                 "is_featured": 0,
-                "accent_theme": "amber",
             },
             {
                 "slug": "patna-bihta-airport-corridor-plots",
@@ -430,7 +424,6 @@ def _seed_core_inventory(database: Database) -> None:
                 "verified_score": 96,
                 "agent_slug": "neha-shrivastava-patna",
                 "is_featured": 0,
-                "accent_theme": "emerald",
             },
             {
                 "slug": "rajgir-nalanda-eco-villa-land",
@@ -463,7 +456,6 @@ def _seed_core_inventory(database: Database) -> None:
                 "verified_score": 93,
                 "agent_slug": "vikash-mahto-rajgir",
                 "is_featured": 0,
-                "accent_theme": "teal",
             },
         ]
 
@@ -509,7 +501,7 @@ def _seed_core_inventory(database: Database) -> None:
                     p["verified_score"],
                     advisor_ids[p["agent_slug"]],
                     p["is_featured"],
-                    p["accent_theme"],
+                    "emerald",
                     lat,
                     lng,
                     meta.get("facing", "East"),

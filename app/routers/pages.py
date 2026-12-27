@@ -126,7 +126,6 @@ def home_page(request: Request) -> HTMLResponse:
 def plots_page(
     request: Request,
     city: Optional[str] = None,
-    state: Optional[str] = None,
     land_type: Optional[str] = None,
     max_budget_lakhs: Optional[str] = None,
     min_area_sqft: Optional[str] = None,
@@ -144,7 +143,6 @@ def plots_page(
     plots = _query_filtered_plots(
         database=database,
         city=city,
-        state=state,
         land_type=land_type,
         max_budget_lakhs=max_budget_lakhs,
         min_area_sqft=min_area_sqft,
@@ -193,7 +191,6 @@ def plots_page(
 def partial_plots(
     request: Request,
     city: Optional[str] = None,
-    state: Optional[str] = None,
     land_type: Optional[str] = None,
     max_budget_lakhs: Optional[str] = None,
     min_area_sqft: Optional[str] = None,
@@ -211,7 +208,6 @@ def partial_plots(
     plots = _query_filtered_plots(
         database=database,
         city=city,
-        state=state,
         land_type=land_type,
         max_budget_lakhs=max_budget_lakhs,
         min_area_sqft=min_area_sqft,
@@ -319,11 +315,10 @@ def plot_printable_report(request: Request, plot_id: int) -> HTMLResponse:
 def agents_page(
     request: Request,
     city: Optional[str] = None,
-    state: Optional[str] = None,
     q: Optional[str] = None,
 ) -> HTMLResponse:
     database = _get_db(request)
-    agents = database.list_agents(state=state or None, city=city or None, q=q or None)
+    agents = database.list_agents(city=city or None, q=q or None)
     return _render(
         request,
         "agents.html",
@@ -343,11 +338,10 @@ def agents_page(
 def partial_agents(
     request: Request,
     city: Optional[str] = None,
-    state: Optional[str] = None,
     q: Optional[str] = None,
 ) -> HTMLResponse:
     database = _get_db(request)
-    agents = database.list_agents(state=state or None, city=city or None, q=q or None)
+    agents = database.list_agents(city=city or None, q=q or None)
     return _render(request, "partials/agent_cards.html", {"agents": agents, "active_nav": "advisors"})
 
 
@@ -558,7 +552,6 @@ def post_land_submit(
     owner_email: str = Form(default=""),
     seller_role: str = Form(default="Landowner"),
     title: str = Form(...),
-    state: str = Form(default="Bihar"),
     city: str = Form(...),
     locality: str = Form(...),
     land_type: str = Form(...),
@@ -712,7 +705,6 @@ def partial_update_consultation_status(
 def portal_create_plot(
     request: Request,
     title: str = Form(...),
-    state: str = Form(default="Bihar"),
     city: str = Form(...),
     locality: str = Form(...),
     land_type: str = Form(...),
@@ -789,7 +781,6 @@ def _parse_flag(val: Optional[str]) -> bool:
 def _query_filtered_plots(
     database: Database,
     city: Optional[str] = None,
-    state: Optional[str] = None,
     land_type: Optional[str] = None,
     max_budget_lakhs: Optional[str] = None,
     min_area_sqft: Optional[str] = None,
@@ -805,7 +796,6 @@ def _query_filtered_plots(
 ) -> list[dict[str, Any]]:
     return database.list_plots(
         city=city or None,
-        state=state or None,
         land_type=land_type or None,
         max_price_inr=_parse_lakhs(max_budget_lakhs),
         min_area_sqft=_parse_float(min_area_sqft),

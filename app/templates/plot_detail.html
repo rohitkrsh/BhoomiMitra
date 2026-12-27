@@ -30,17 +30,17 @@
     <!-- Left Main Column -->
     <div class="lg:col-span-8 space-y-6">
       <div class="bg-white rounded-3xl border border-slate-200 overflow-hidden shadow-sm">
-        <div class="bg-gradient-to-r from-slate-900 via-emerald-900 to-teal-800 p-6 sm:p-8 text-white">
-          <div class="flex flex-wrap items-center gap-2 mb-3">
+        <div class="hero-99 p-6 sm:p-8 text-white">
+          <div class="relative flex flex-wrap items-center gap-2 mb-3">
             <span class="px-3 py-1 rounded-full bg-white/15 text-xs font-bold backdrop-blur-sm">{{ plot.land_type }}</span>
-            <span class="px-3 py-1 rounded-full bg-emerald-400/20 border border-emerald-300/40 text-emerald-100 text-xs font-bold">
-              BhoomiMitra Trust Score: {{ plot.verified_score }}/100
+            <span class="px-3 py-1 rounded-full bg-olive-700 text-white text-xs font-bold">
+              {{ plot.trust_score_10 }}/10 • {{ plot.trust_label }} ({{ plot.verified_score }}/100)
             </span>
           </div>
-          <h1 class="text-2xl sm:text-3xl font-extrabold leading-tight">{{ plot.title }}</h1>
-          <p class="mt-2 text-emerald-100 text-sm">{{ plot.locality }}, {{ plot.city }}, {{ plot.state }}</p>
+          <h1 class="relative text-2xl sm:text-3xl font-extrabold leading-tight">{{ plot.title }}</h1>
+          <p class="relative mt-2 text-sky-100 text-sm">{{ plot.locality }}, {{ plot.city }}, {{ plot.state }}</p>
 
-          <div class="mt-6 grid grid-cols-2 sm:grid-cols-4 gap-3">
+          <div class="relative mt-6 grid grid-cols-2 sm:grid-cols-4 gap-3">
             <div class="bg-white/10 rounded-xl p-3">
               <div class="text-[11px] text-emerald-200 uppercase font-semibold">Asking Price</div>
               <div class="text-lg font-extrabold">{{ plot.price_inr | inr }}</div>
