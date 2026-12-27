@@ -9,6 +9,7 @@ from pathlib import Path
 from typing import Any, Iterator, Optional
 
 from app.config import DATABASE_PATH
+from app.services.calculator import calculate_plot_emi, format_inr
 
 DEFAULT_STATE_COORDS: dict[str, tuple[float, float]] = {
     "Maharashtra": (18.5204, 73.8567),
@@ -28,6 +29,329 @@ SEEDED_PLOT_COORDS: dict[str, tuple[float, float]] = {
     "sanand-auda-tp-commercial-plot": (22.9912, 72.3788),
     "yeida-sector-18-authority-plot-jewar": (28.2584, 77.5960),
     "doddaballapura-fertile-agri-farmland": (13.3422, 77.5941),
+}
+
+SEEDED_PLOT_ENRICHMENT: dict[str, dict[str, Any]] = {
+    "greenridge-na-plots-hinjewadi-annexe": {
+        "facing": "East",
+        "is_corner": 1,
+        "is_gated": 1,
+        "boundary_wall": 1,
+        "possession_status": "Ready for Construction",
+        "seller_type": "RERA Developer",
+        "bank_approved": 1,
+        "locality_avg_sqft": 3320,
+        "landmarks": [
+            {"name": "Hinjewadi IT Park Ph-3", "distance": "4.2 km", "time": "12 mins", "type": "Work Hub"},
+            {"name": "Pune Metro Line 3 (Maan)", "distance": "3.8 km", "time": "10 mins", "type": "Transit"},
+            {"name": "Ruby Hall Clinic Hinjewadi", "distance": "5.5 km", "time": "14 mins", "type": "Hospital"},
+            {"name": "Mumbai–Pune Expressway", "distance": "8.4 km", "time": "18 mins", "type": "Highway"},
+        ],
+        "locality_ratings": {
+            "overall": 4.6,
+            "reviews_count": 142,
+            "connectivity": 4.7,
+            "water_power": 4.5,
+            "safety": 4.8,
+            "growth": 4.9,
+            "pros": [
+                "Strong IT-corridor rental & villa demand near Hinjewadi Ph-3",
+                "PMRDA Ring Road & Metro Line 3 driving steady YoY appreciation",
+                "Concrete internal roads & clear MIDC water supply",
+            ],
+            "cons": [
+                "Peak-hour traffic near Hinjewadi Phase 1 junction",
+                "Premium corner plots sell out quickly in sanctioned layouts",
+            ],
+        },
+        "price_trend": [
+            {"year": "2022", "rate": 2250},
+            {"year": "2023", "rate": 2520},
+            {"year": "2024", "rate": 2840},
+            {"year": "2025", "rate": 3090},
+            {"year": "2026", "rate": 3320},
+        ],
+    },
+    "devanahalli-biaapa-aero-meadows": {
+        "facing": "East",
+        "is_corner": 0,
+        "is_gated": 1,
+        "boundary_wall": 1,
+        "possession_status": "Ready for Construction",
+        "seller_type": "RERA Developer",
+        "bank_approved": 1,
+        "locality_avg_sqft": 5050,
+        "landmarks": [
+            {"name": "Kempegowda Intl Airport", "distance": "9.5 km", "time": "15 mins", "type": "Airport"},
+            {"name": "Satellite Town Ring Road (STRR)", "distance": "2.1 km", "time": "5 mins", "type": "Highway"},
+            {"name": "Foxconn & Aerospace SEZ", "distance": "7.2 km", "time": "14 mins", "type": "Work Hub"},
+            {"name": "Akash Super Speciality Hospital", "distance": "6.0 km", "time": "12 mins", "type": "Hospital"},
+        ],
+        "locality_ratings": {
+            "overall": 4.7,
+            "reviews_count": 188,
+            "connectivity": 4.8,
+            "water_power": 4.4,
+            "safety": 4.7,
+            "growth": 4.9,
+            "pros": [
+                "Flagship North Bengaluru airport & Aerospace SEZ appreciation belt",
+                "Clean BIAAPA release orders with A-Khata / E-Khata clarity",
+                "Wide IVC Road corridor with low density & green cover",
+            ],
+            "cons": [
+                "Cauvery pipeline still expanding; layouts rely on dual borewells",
+                "Daily commute to South Bengaluru IT hubs takes 60+ mins",
+            ],
+        },
+        "price_trend": [
+            {"year": "2022", "rate": 3250},
+            {"year": "2023", "rate": 3700},
+            {"year": "2024", "rate": 4180},
+            {"year": "2025", "rate": 4620},
+            {"year": "2026", "rate": 5050},
+        ],
+    },
+    "shadnagar-hmda-golden-oaks": {
+        "facing": "North-East",
+        "is_corner": 1,
+        "is_gated": 1,
+        "boundary_wall": 1,
+        "possession_status": "Ready to Register",
+        "seller_type": "RERA Developer",
+        "bank_approved": 1,
+        "locality_avg_sqft": 1950,
+        "landmarks": [
+            {"name": "NH-44 Bangalore Highway", "distance": "2.4 km", "time": "5 mins", "type": "Highway"},
+            {"name": "Regional Ring Road (RRR) Node", "distance": "4.0 km", "time": "8 mins", "type": "Transit"},
+            {"name": "Microsoft / Amazon Data Parks", "distance": "12 km", "time": "18 mins", "type": "Work Hub"},
+            {"name": "Rajiv Gandhi Intl Airport", "distance": "29 km", "time": "32 mins", "type": "Airport"},
+        ],
+        "locality_ratings": {
+            "overall": 4.4,
+            "reviews_count": 96,
+            "connectivity": 4.5,
+            "water_power": 4.3,
+            "safety": 4.4,
+            "growth": 4.7,
+            "pros": [
+                "Affordable entry ticket inside HMDA final-sanctioned layout",
+                "Strong logistics, warehousing & data-center spillover along NH-44",
+                "Verified outside lake FTL & Section 22A prohibited lists",
+            ],
+            "cons": [
+                "Social retail & schools are still developing in immediate 3 km radius",
+                "Best suited for 4–6 year investment horizon",
+            ],
+        },
+        "price_trend": [
+            {"year": "2022", "rate": 1220},
+            {"year": "2023", "rate": 1410},
+            {"year": "2024", "rate": 1600},
+            {"year": "2025", "rate": 1780},
+            {"year": "2026", "rate": 1950},
+        ],
+    },
+    "karjat-sahyadri-organic-farmhouse-land": {
+        "facing": "North",
+        "is_corner": 0,
+        "is_gated": 0,
+        "boundary_wall": 1,
+        "possession_status": "Ready to Register",
+        "seller_type": "Direct Owner",
+        "bank_approved": 0,
+        "locality_avg_sqft": 275,
+        "landmarks": [
+            {"name": "Karjat Railway Junction", "distance": "9.0 km", "time": "18 mins", "type": "Transit"},
+            {"name": "Navi Mumbai Intl Airport", "distance": "42 km", "time": "55 mins", "type": "Airport"},
+            {"name": "Mumbai–Pune Expressway (Khalapur)", "distance": "18 km", "time": "28 mins", "type": "Highway"},
+            {"name": "ND Studio & Ulhas River Belt", "distance": "6.5 km", "time": "14 mins", "type": "Landmark"},
+        ],
+        "locality_ratings": {
+            "overall": 4.5,
+            "reviews_count": 74,
+            "connectivity": 4.2,
+            "water_power": 4.6,
+            "safety": 4.6,
+            "growth": 4.6,
+            "pros": [
+                "90-minute weekend getaway from South Mumbai via Atal Setu (MTHL)",
+                "Class-1 freehold 7/12 with perennial water & mature orchard trees",
+                "High villa-stay / eco-retreat appreciation post Navi Mumbai airport",
+            ],
+            "cons": [
+                "Maharashtra agricultural land purchase requires farmer status",
+                "Bank plot loans typically unavailable for agricultural parcels",
+            ],
+        },
+        "price_trend": [
+            {"year": "2022", "rate": 175},
+            {"year": "2023", "rate": 198},
+            {"year": "2024", "rate": 225},
+            {"year": "2025", "rate": 250},
+            {"year": "2026", "rate": 275},
+        ],
+    },
+    "ecr-chennai-coastal-breeze-dtcp": {
+        "facing": "East",
+        "is_corner": 1,
+        "is_gated": 1,
+        "boundary_wall": 1,
+        "possession_status": "Ready for Construction",
+        "seller_type": "RERA Developer",
+        "bank_approved": 1,
+        "locality_avg_sqft": 3680,
+        "landmarks": [
+            {"name": "SIPCOT IT Park Siruseri", "distance": "5.8 km", "time": "10 mins", "type": "Work Hub"},
+            {"name": "East Coast Road (ECR)", "distance": "1.6 km", "time": "4 mins", "type": "Highway"},
+            {"name": "Chettinad Health City", "distance": "4.5 km", "time": "9 mins", "type": "Hospital"},
+            {"name": "Chennai Metro Ph-2 Siruseri", "distance": "6.1 km", "time": "12 mins", "type": "Transit"},
+        ],
+        "locality_ratings": {
+            "overall": 4.6,
+            "reviews_count": 115,
+            "connectivity": 4.6,
+            "water_power": 4.7,
+            "safety": 4.7,
+            "growth": 4.6,
+            "pros": [
+                "Elevated non-flood terrain with sweet groundwater at 35 ft",
+                "Minutes from OMR IT corridor and ECR beach resorts",
+                "Clean DTCP approval with individual subdivision Patta readiness",
+            ],
+            "cons": [
+                "OMR toll corridor experiences weekday evening congestion",
+                "CRZ setback rules apply closer to the coastline (this plot is clear)",
+            ],
+        },
+        "price_trend": [
+            {"year": "2022", "rate": 2650},
+            {"year": "2023", "rate": 2920},
+            {"year": "2024", "rate": 3180},
+            {"year": "2025", "rate": 3440},
+            {"year": "2026", "rate": 3680},
+        ],
+    },
+    "sanand-auda-tp-commercial-plot": {
+        "facing": "North",
+        "is_corner": 1,
+        "is_gated": 0,
+        "boundary_wall": 1,
+        "possession_status": "Ready for Construction",
+        "seller_type": "Direct Owner",
+        "bank_approved": 1,
+        "locality_avg_sqft": 2650,
+        "landmarks": [
+            {"name": "Sanand GIDC & Semiconductor Park", "distance": "4.5 km", "time": "8 mins", "type": "Work Hub"},
+            {"name": "Sardar Patel Ring Road", "distance": "11 km", "time": "16 mins", "type": "Highway"},
+            {"name": "SG Highway (Bopal Cross)", "distance": "14 km", "time": "20 mins", "type": "Landmark"},
+            {"name": "Ahmedabad Intl Airport", "distance": "31 km", "time": "42 mins", "type": "Airport"},
+        ],
+        "locality_ratings": {
+            "overall": 4.5,
+            "reviews_count": 82,
+            "connectivity": 4.7,
+            "water_power": 4.5,
+            "safety": 4.5,
+            "growth": 4.8,
+            "pros": [
+                "Final AUDA TP Form-F plot — zero pending land-deduction risk",
+                "60 ft direct highway frontage near Micron/Tata semiconductor hub",
+                "High commercial rental yield for logistics & showrooms",
+            ],
+            "cons": [
+                "Heavy commercial vehicle movement during night hours",
+                "Higher ticket size tailored for investors & businesses",
+            ],
+        },
+        "price_trend": [
+            {"year": "2022", "rate": 1750},
+            {"year": "2023", "rate": 1980},
+            {"year": "2024", "rate": 2220},
+            {"year": "2025", "rate": 2440},
+            {"year": "2026", "rate": 2650},
+        ],
+    },
+    "yeida-sector-18-authority-plot-jewar": {
+        "facing": "North-East",
+        "is_corner": 0,
+        "is_gated": 1,
+        "boundary_wall": 0,
+        "possession_status": "Ready to Register",
+        "seller_type": "Authority Allotted",
+        "bank_approved": 1,
+        "locality_avg_sqft": 6950,
+        "landmarks": [
+            {"name": "Noida Intl Airport (Jewar)", "distance": "11 km", "time": "15 mins", "type": "Airport"},
+            {"name": "Yamuna Expressway", "distance": "1.8 km", "time": "4 mins", "type": "Highway"},
+            {"name": "Film City Sector 21", "distance": "5.2 km", "time": "9 mins", "type": "Landmark"},
+            {"name": "Buddh International Circuit", "distance": "9.0 km", "time": "12 mins", "type": "Landmark"},
+        ],
+        "locality_ratings": {
+            "overall": 4.7,
+            "reviews_count": 210,
+            "connectivity": 4.8,
+            "water_power": 4.4,
+            "safety": 4.6,
+            "growth": 5.0,
+            "pros": [
+                "100% YEIDA government-allotted master-planned residential sector",
+                "Strongest NCR capital appreciation corridor near Jewar Airport",
+                "Clear Transfer Memorandum (TM) & zero dues NDC verified",
+            ],
+            "cons": [
+                "Sector civic amenities & retail are ramping up through 2026–27",
+                "Authority construction timeline rules apply after lease execution",
+            ],
+        },
+        "price_trend": [
+            {"year": "2022", "rate": 3600},
+            {"year": "2023", "rate": 4450},
+            {"year": "2024", "rate": 5300},
+            {"year": "2025", "rate": 6180},
+            {"year": "2026", "rate": 6950},
+        ],
+    },
+    "doddaballapura-fertile-agri-farmland": {
+        "facing": "East",
+        "is_corner": 0,
+        "is_gated": 1,
+        "boundary_wall": 1,
+        "possession_status": "Ready to Register",
+        "seller_type": "Direct Owner",
+        "bank_approved": 0,
+        "locality_avg_sqft": 218,
+        "landmarks": [
+            {"name": "Nandi Hills Base", "distance": "12 km", "time": "20 mins", "type": "Landmark"},
+            {"name": "NH-44 Airport Highway", "distance": "14 km", "time": "22 mins", "type": "Highway"},
+            {"name": "Kempegowda Intl Airport", "distance": "24 km", "time": "32 mins", "type": "Airport"},
+            {"name": "Doddaballapura Town Hospital", "distance": "7.5 km", "time": "14 mins", "type": "Hospital"},
+        ],
+        "locality_ratings": {
+            "overall": 4.5,
+            "reviews_count": 63,
+            "connectivity": 4.3,
+            "water_power": 4.7,
+            "safety": 4.6,
+            "growth": 4.5,
+            "pros": [
+                "Open to all Indian citizens after Karnataka Land Reforms amendment",
+                "Rich red loam soil with 2 borewells, drip irrigation & solar backup",
+                "Verified Bhoomi RTC, 11E sketch & complete Vamshavruksha family tree",
+            ],
+            "cons": [
+                "Agricultural zoning limits permanent residential built-up footprint",
+                "Requires self-funding (standard home loans do not cover farmland)",
+            ],
+        },
+        "price_trend": [
+            {"year": "2022", "rate": 145},
+            {"year": "2023", "rate": 162},
+            {"year": "2024", "rate": 180},
+            {"year": "2025", "rate": 200},
+            {"year": "2026", "rate": 218},
+        ],
+    },
 }
 
 
@@ -106,6 +430,17 @@ class Database:
                     accent_theme TEXT NOT NULL DEFAULT 'emerald',
                     latitude REAL NOT NULL DEFAULT 20.5937,
                     longitude REAL NOT NULL DEFAULT 78.9629,
+                    facing TEXT NOT NULL DEFAULT 'East',
+                    is_corner INTEGER NOT NULL DEFAULT 0,
+                    is_gated INTEGER NOT NULL DEFAULT 1,
+                    boundary_wall INTEGER NOT NULL DEFAULT 1,
+                    possession_status TEXT NOT NULL DEFAULT 'Ready for Construction',
+                    seller_type TEXT NOT NULL DEFAULT 'RERA Developer',
+                    bank_approved INTEGER NOT NULL DEFAULT 1,
+                    locality_avg_sqft INTEGER NOT NULL DEFAULT 0,
+                    landmarks_json TEXT NOT NULL DEFAULT '[]',
+                    locality_ratings_json TEXT NOT NULL DEFAULT '{}',
+                    price_trend_json TEXT NOT NULL DEFAULT '[]',
                     created_at TEXT NOT NULL,
                     FOREIGN KEY (agent_id) REFERENCES agents(id)
                 );
@@ -182,6 +517,41 @@ class Database:
                     created_at TEXT NOT NULL,
                     FOREIGN KEY (user_id) REFERENCES users(id)
                 );
+
+                CREATE TABLE IF NOT EXISTS saved_searches (
+                    id INTEGER PRIMARY KEY AUTOINCREMENT,
+                    user_id INTEGER NOT NULL,
+                    label TEXT NOT NULL,
+                    query_string TEXT NOT NULL,
+                    state TEXT NOT NULL DEFAULT '',
+                    land_type TEXT NOT NULL DEFAULT '',
+                    max_budget_lakhs TEXT NOT NULL DEFAULT '',
+                    created_at TEXT NOT NULL,
+                    FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
+                );
+
+                CREATE TABLE IF NOT EXISTS land_submissions (
+                    id INTEGER PRIMARY KEY AUTOINCREMENT,
+                    owner_name TEXT NOT NULL,
+                    owner_phone TEXT NOT NULL,
+                    owner_email TEXT NOT NULL DEFAULT '',
+                    seller_role TEXT NOT NULL DEFAULT 'Landowner',
+                    title TEXT NOT NULL,
+                    state TEXT NOT NULL,
+                    city TEXT NOT NULL,
+                    locality TEXT NOT NULL,
+                    land_type TEXT NOT NULL,
+                    area_sqft REAL NOT NULL,
+                    area_display TEXT NOT NULL,
+                    expected_price_inr INTEGER NOT NULL,
+                    facing TEXT NOT NULL DEFAULT 'East',
+                    is_corner INTEGER NOT NULL DEFAULT 0,
+                    is_gated INTEGER NOT NULL DEFAULT 0,
+                    rera_or_survey_no TEXT NOT NULL DEFAULT '',
+                    notes TEXT NOT NULL DEFAULT '',
+                    status TEXT NOT NULL DEFAULT 'Pending Verification',
+                    created_at TEXT NOT NULL
+                );
                 """
             )
             self._apply_migrations(conn)
@@ -190,16 +560,57 @@ class Database:
     def _apply_migrations(conn: sqlite3.Connection) -> None:
         """Safely upgrade existing local SQLite databases without losing data."""
         plot_cols = {row["name"] for row in conn.execute("PRAGMA table_info(land_plots)").fetchall()}
-        if "latitude" not in plot_cols:
-            conn.execute("ALTER TABLE land_plots ADD COLUMN latitude REAL NOT NULL DEFAULT 20.5937")
-        if "longitude" not in plot_cols:
-            conn.execute("ALTER TABLE land_plots ADD COLUMN longitude REAL NOT NULL DEFAULT 78.9629")
+        migrations = [
+            ("latitude", "REAL NOT NULL DEFAULT 20.5937"),
+            ("longitude", "REAL NOT NULL DEFAULT 78.9629"),
+            ("facing", "TEXT NOT NULL DEFAULT 'East'"),
+            ("is_corner", "INTEGER NOT NULL DEFAULT 0"),
+            ("is_gated", "INTEGER NOT NULL DEFAULT 1"),
+            ("boundary_wall", "INTEGER NOT NULL DEFAULT 1"),
+            ("possession_status", "TEXT NOT NULL DEFAULT 'Ready for Construction'"),
+            ("seller_type", "TEXT NOT NULL DEFAULT 'RERA Developer'"),
+            ("bank_approved", "INTEGER NOT NULL DEFAULT 1"),
+            ("locality_avg_sqft", "INTEGER NOT NULL DEFAULT 0"),
+            ("landmarks_json", "TEXT NOT NULL DEFAULT '[]'"),
+            ("locality_ratings_json", "TEXT NOT NULL DEFAULT '{}'"),
+            ("price_trend_json", "TEXT NOT NULL DEFAULT '[]'"),
+        ]
+        for col_name, col_def in migrations:
+            if col_name not in plot_cols:
+                conn.execute(f"ALTER TABLE land_plots ADD COLUMN {col_name} {col_def}")
 
         # Backfill accurate seeded plot coordinates if defaults are present
         for slug, (lat, lng) in SEEDED_PLOT_COORDS.items():
             conn.execute(
                 "UPDATE land_plots SET latitude = ?, longitude = ? WHERE slug = ? AND (latitude = 20.5937 OR latitude IS NULL)",
                 (lat, lng, slug),
+            )
+
+        # Backfill 99acres plot attributes, landmarks, ratings & price trends for seeded plots
+        for slug, meta in SEEDED_PLOT_ENRICHMENT.items():
+            conn.execute(
+                """
+                UPDATE land_plots
+                SET facing = ?, is_corner = ?, is_gated = ?, boundary_wall = ?,
+                    possession_status = ?, seller_type = ?, bank_approved = ?,
+                    locality_avg_sqft = ?, landmarks_json = ?, locality_ratings_json = ?,
+                    price_trend_json = ?
+                WHERE slug = ? AND (locality_avg_sqft = 0 OR landmarks_json = '[]')
+                """,
+                (
+                    meta["facing"],
+                    meta["is_corner"],
+                    meta["is_gated"],
+                    meta["boundary_wall"],
+                    meta["possession_status"],
+                    meta["seller_type"],
+                    meta["bank_approved"],
+                    meta["locality_avg_sqft"],
+                    json.dumps(meta["landmarks"]),
+                    json.dumps(meta["locality_ratings"]),
+                    json.dumps(meta["price_trend"]),
+                    slug,
+                ),
             )
 
         cons_cols = {row["name"] for row in conn.execute("PRAGMA table_info(consultations)").fetchall()}
@@ -224,6 +635,49 @@ class Database:
         d["legal_docs_verified"] = json.loads(d.pop("legal_docs_json"))
         d["highlights"] = json.loads(d.pop("highlights_json"))
         d["is_featured"] = bool(d["is_featured"])
+        d["is_corner"] = bool(d.get("is_corner", 0))
+        d["is_gated"] = bool(d.get("is_gated", 0))
+        d["boundary_wall"] = bool(d.get("boundary_wall", 0))
+        d["bank_approved"] = bool(d.get("bank_approved", 0))
+        d["landmarks"] = json.loads(d.pop("landmarks_json", "[]") or "[]")
+        d["locality_ratings"] = json.loads(d.pop("locality_ratings_json", "{}") or "{}")
+        d["price_trend"] = json.loads(d.pop("price_trend_json", "[]") or "[]")
+
+        # Derived UI analytics (Expedia score + 99acres fair-value & EMI preview)
+        score = int(d.get("verified_score", 90))
+        d["trust_score_10"] = round(score / 10.0, 1)
+        d["trust_label"] = "Exceptional" if score >= 95 else ("Title Verified+" if score >= 92 else "Verified")
+
+        avg_sqft = int(d.get("locality_avg_sqft") or 0)
+        rate = int(d.get("price_per_sqft") or 0)
+        if avg_sqft > 0 and rate > 0:
+            diff_pct = round(((rate - avg_sqft) / avg_sqft) * 100.0, 1)
+            d["price_vs_avg_pct"] = diff_pct
+            if diff_pct <= -2.0:
+                d["value_badge"] = f"{abs(diff_pct):.0f}% Below Locality Avg"
+            elif diff_pct <= 3.0:
+                d["value_badge"] = "Fair Market Value"
+            else:
+                d["value_badge"] = "Prime Corridor Rate"
+        else:
+            d["price_vs_avg_pct"] = 0.0
+            d["value_badge"] = "Market Verified"
+
+        if d["price_trend"] and len(d["price_trend"]) >= 2:
+            first_rate = float(d["price_trend"][0]["rate"])
+            last_rate = float(d["price_trend"][-1]["rate"])
+            d["trend_growth_pct"] = round(((last_rate - first_rate) / max(1.0, first_rate)) * 100.0, 1)
+        else:
+            d["trend_growth_pct"] = 0.0
+
+        emi_info = calculate_plot_emi(float(d["price_inr"]))
+        d["est_emi_monthly_inr"] = emi_info["monthly_emi_inr"]
+        d["est_emi_short"] = (
+            f"₹{emi_info['monthly_emi_inr'] / 1000:.0f}K/mo"
+            if emi_info["monthly_emi_inr"] >= 1000
+            else f"₹{emi_info['monthly_emi_inr']}/mo"
+        )
+        d["price_formatted"] = format_inr(d["price_inr"])
         return d
 
     @staticmethod
@@ -435,6 +889,15 @@ class Database:
         land_type: Optional[str] = None,
         max_price_inr: Optional[int] = None,
         min_price_inr: Optional[int] = None,
+        min_area_sqft: Optional[float] = None,
+        facing: Optional[str] = None,
+        corner_only: bool = False,
+        gated_only: bool = False,
+        boundary_only: bool = False,
+        bank_approved_only: bool = False,
+        possession_status: Optional[str] = None,
+        seller_type: Optional[str] = None,
+        sort_by: str = "recommended",
         q: Optional[str] = None,
         featured_only: bool = False,
         agent_id: Optional[int] = None,
@@ -461,6 +924,26 @@ class Database:
         if min_price_inr is not None and min_price_inr > 0:
             sql += " AND p.price_inr >= ?"
             params.append(min_price_inr)
+        if min_area_sqft is not None and min_area_sqft > 0:
+            sql += " AND p.area_sqft >= ?"
+            params.append(min_area_sqft)
+        if facing:
+            sql += " AND LOWER(p.facing) = LOWER(?)"
+            params.append(facing.strip())
+        if corner_only:
+            sql += " AND p.is_corner = 1"
+        if gated_only:
+            sql += " AND p.is_gated = 1"
+        if boundary_only:
+            sql += " AND p.boundary_wall = 1"
+        if bank_approved_only:
+            sql += " AND p.bank_approved = 1"
+        if possession_status:
+            sql += " AND LOWER(p.possession_status) = LOWER(?)"
+            params.append(possession_status.strip())
+        if seller_type:
+            sql += " AND LOWER(p.seller_type) = LOWER(?)"
+            params.append(seller_type.strip())
         if featured_only:
             sql += " AND p.is_featured = 1"
         if agent_id is not None:
@@ -474,10 +957,35 @@ class Database:
                 "OR LOWER(p.land_type) LIKE ? OR LOWER(p.description) LIKE ?)"
             )
             params.extend([like, like, like, like, like, like])
-        sql += " ORDER BY p.is_featured DESC, p.verified_score DESC, p.id DESC"
+
+        order_map = {
+            "price_asc": "p.price_inr ASC, p.verified_score DESC",
+            "price_desc": "p.price_inr DESC, p.verified_score DESC",
+            "rate_asc": "p.price_per_sqft ASC, p.verified_score DESC",
+            "score_desc": "p.verified_score DESC, p.price_inr ASC",
+            "area_desc": "p.area_sqft DESC, p.verified_score DESC",
+        }
+        order_clause = order_map.get(sort_by, "p.is_featured DESC, p.verified_score DESC, p.id DESC")
+        sql += f" ORDER BY {order_clause}"
         with self.connection() as conn:
             rows = conn.execute(sql, params).fetchall()
             return [self._deserialize_plot(r) for r in rows if r is not None]  # type: ignore[misc]
+
+    def get_plots_by_ids(self, plot_ids: list[int]) -> list[dict[str, Any]]:
+        clean_ids = [int(pid) for pid in plot_ids if int(pid) > 0][:4]
+        if not clean_ids:
+            return []
+        placeholders = ",".join("?" for _ in clean_ids)
+        sql = f"""
+            SELECT p.*, a.name AS agent_name, a.city AS agent_city, a.rera_reg AS agent_rera
+            FROM land_plots p
+            JOIN agents a ON a.id = p.agent_id
+            WHERE p.id IN ({placeholders})
+        """
+        with self.connection() as conn:
+            rows = conn.execute(sql, clean_ids).fetchall()
+            by_id = {int(r["id"]): self._deserialize_plot(r) for r in rows}
+            return [by_id[pid] for pid in clean_ids if pid in by_id and by_id[pid] is not None]  # type: ignore[misc]
 
     def get_plot(self, plot_id: int) -> Optional[dict[str, Any]]:
         sql = """
@@ -507,6 +1015,23 @@ class Database:
         default_lat, default_lng = DEFAULT_STATE_COORDS.get(str(data["state"]), (20.5937, 78.9629))
         lat = float(data["latitude"]) if data.get("latitude") is not None else default_lat
         lng = float(data["longitude"]) if data.get("longitude") is not None else default_lng
+        default_trend = [
+            {"year": "2022", "rate": max(100, int(round(price_per_sqft * 0.72)))},
+            {"year": "2023", "rate": max(100, int(round(price_per_sqft * 0.80)))},
+            {"year": "2024", "rate": max(100, int(round(price_per_sqft * 0.88)))},
+            {"year": "2025", "rate": max(100, int(round(price_per_sqft * 0.95)))},
+            {"year": "2026", "rate": max(100, int(round(price_per_sqft * 1.04)))},
+        ]
+        default_ratings = {
+            "overall": 4.4,
+            "reviews_count": 24,
+            "connectivity": 4.4,
+            "water_power": 4.3,
+            "safety": 4.5,
+            "growth": 4.6,
+            "pros": ["Clear road frontage & growing residential belt", "RERA/title verification completed"],
+            "cons": ["Independent physical demarcation recommended prior to registration"],
+        }
         now_iso = datetime.now(timezone.utc).isoformat(timespec="seconds")
         with self.connection() as conn:
             cur = conn.execute(
@@ -517,8 +1042,12 @@ class Database:
                     rera_id, title_status, legal_docs_json, zoning,
                     road_width_ft, water_source, electricity, highlights_json,
                     description, verified_score, agent_id, is_featured,
-                    accent_theme, latitude, longitude, created_at
-                ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+                    accent_theme, latitude, longitude,
+                    facing, is_corner, is_gated, boundary_wall,
+                    possession_status, seller_type, bank_approved,
+                    locality_avg_sqft, landmarks_json, locality_ratings_json, price_trend_json,
+                    created_at
+                ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
                 """,
                 (
                     slug,
@@ -543,9 +1072,20 @@ class Database:
                     89,
                     int(data["agent_id"]),
                     0,
-                    "teal",
+                    "emerald",
                     lat,
                     lng,
+                    data.get("facing", "East"),
+                    1 if data.get("is_corner") else 0,
+                    1 if data.get("is_gated", True) else 0,
+                    1 if data.get("boundary_wall", True) else 0,
+                    data.get("possession_status", "Ready for Construction"),
+                    data.get("seller_type", "RERA Developer"),
+                    1 if data.get("bank_approved", True) else 0,
+                    int(round(price_per_sqft * 1.04)),
+                    json.dumps([]),
+                    json.dumps(default_ratings),
+                    json.dumps(default_trend),
                     now_iso,
                 ),
             )
@@ -692,6 +1232,91 @@ class Database:
                 out.append(d)
             return out
 
+    # ---- Saved Searches (Buyer Alerts) ----
+
+    def create_saved_search(
+        self,
+        user_id: int,
+        label: str,
+        query_string: str,
+        state: str = "",
+        land_type: str = "",
+        max_budget_lakhs: str = "",
+    ) -> dict[str, Any]:
+        now_iso = datetime.now(timezone.utc).isoformat(timespec="seconds")
+        with self.connection() as conn:
+            cur = conn.execute(
+                """
+                INSERT INTO saved_searches (
+                    user_id, label, query_string, state, land_type, max_budget_lakhs, created_at
+                ) VALUES (?, ?, ?, ?, ?, ?, ?)
+                """,
+                (user_id, label.strip(), query_string.strip(), state.strip(), land_type.strip(), max_budget_lakhs.strip(), now_iso),
+            )
+            sid = int(cur.lastrowid)
+            row = conn.execute("SELECT * FROM saved_searches WHERE id = ?", (sid,)).fetchone()
+            return dict(row)
+
+    def list_saved_searches(self, user_id: int) -> list[dict[str, Any]]:
+        with self.connection() as conn:
+            rows = conn.execute(
+                "SELECT * FROM saved_searches WHERE user_id = ? ORDER BY id DESC",
+                (user_id,),
+            ).fetchall()
+            return [dict(r) for r in rows]
+
+    def delete_saved_search(self, search_id: int, user_id: int) -> bool:
+        with self.connection() as conn:
+            cur = conn.execute(
+                "DELETE FROM saved_searches WHERE id = ? AND user_id = ?",
+                (search_id, user_id),
+            )
+            return cur.rowcount > 0
+
+    # ---- Landowner Submissions ("Post Your Land") ----
+
+    def create_land_submission(self, data: dict[str, Any]) -> dict[str, Any]:
+        now_iso = datetime.now(timezone.utc).isoformat(timespec="seconds")
+        with self.connection() as conn:
+            cur = conn.execute(
+                """
+                INSERT INTO land_submissions (
+                    owner_name, owner_phone, owner_email, seller_role, title,
+                    state, city, locality, land_type, area_sqft, area_display,
+                    expected_price_inr, facing, is_corner, is_gated,
+                    rera_or_survey_no, notes, status, created_at
+                ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'Pending Verification', ?)
+                """,
+                (
+                    data["owner_name"].strip(),
+                    data["owner_phone"].strip(),
+                    data.get("owner_email", "").strip(),
+                    data.get("seller_role", "Landowner").strip(),
+                    data["title"].strip(),
+                    data["state"].strip(),
+                    data["city"].strip(),
+                    data["locality"].strip(),
+                    data["land_type"].strip(),
+                    float(data["area_sqft"]),
+                    data["area_display"].strip(),
+                    int(data["expected_price_inr"]),
+                    data.get("facing", "East").strip(),
+                    1 if data.get("is_corner") else 0,
+                    1 if data.get("is_gated") else 0,
+                    data.get("rera_or_survey_no", "").strip(),
+                    data.get("notes", "").strip(),
+                    now_iso,
+                ),
+            )
+            sid = int(cur.lastrowid)
+            row = conn.execute("SELECT * FROM land_submissions WHERE id = ?", (sid,)).fetchone()
+            return dict(row)
+
+    def list_land_submissions(self) -> list[dict[str, Any]]:
+        with self.connection() as conn:
+            rows = conn.execute("SELECT * FROM land_submissions ORDER BY id DESC").fetchall()
+            return [dict(r) for r in rows]
+
     # ---- Guides & Stats ----
 
     def list_guides(self, category: Optional[str] = None) -> list[dict[str, Any]]:
@@ -722,12 +1347,14 @@ class Database:
             consultations = int(conn.execute("SELECT COUNT(*) FROM consultations").fetchone()[0])
             states = int(conn.execute("SELECT COUNT(DISTINCT state) FROM land_plots").fetchone()[0])
             docs = int(conn.execute("SELECT COUNT(*) FROM document_analyses").fetchone()[0])
+            submissions = int(conn.execute("SELECT COUNT(*) FROM land_submissions").fetchone()[0])
         return {
             "total_plots": plots,
             "total_agents": agents,
             "total_consultations": consultations,
             "total_states": states,
             "total_doc_scans": docs,
+            "total_submissions": submissions,
         }
 
 
