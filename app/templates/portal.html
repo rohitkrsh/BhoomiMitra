@@ -1,16 +1,16 @@
 {% extends "base.html" %}
-{% block title %}Agent &amp; Operations Portal — BhoomiMitra{% endblock %}
+{% block title %}Land Advisor Portal — BhoomiMitra{% endblock %}
 
 {% block content %}
 <section class="bg-white border-b border-slate-200">
   <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
     <div>
       <div class="flex items-center gap-2">
-        <span class="text-xs font-bold uppercase tracking-wider text-emerald-700">Authenticated Agent Workspace</span>
+        <span class="text-xs font-bold uppercase tracking-wider text-emerald-700">Authenticated Land Advisor Workspace</span>
         <span class="text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800">{{ current_user.name }}</span>
       </div>
-      <h1 class="text-3xl font-extrabold text-slate-900 mt-1">Agent CRM &amp; Verified Listing Portal</h1>
-      <p class="text-sm text-slate-600 mt-1">Track incoming buyer consultations, update lead status live, and publish new geo-tagged verified land plots.</p>
+      <h1 class="text-3xl font-extrabold text-slate-900 mt-1">Land Advisor CRM &amp; Verified Listing Portal</h1>
+      <p class="text-sm text-slate-600 mt-1">Track incoming Gaya &amp; Bihar buyer consultations, review owner land submissions, and publish geo-tagged verified plots.</p>
     </div>
     <div class="flex gap-3">
       <div class="bg-slate-50 border border-slate-200 rounded-2xl px-4 py-2.5 text-center">
@@ -56,7 +56,7 @@
           <tr>
             <th class="py-3 px-4 font-bold">Buyer</th>
             <th class="py-3 px-4 font-bold">Requirement</th>
-            <th class="py-3 px-4 font-bold">Assigned Agent / Plot</th>
+            <th class="py-3 px-4 font-bold">Assigned Advisor / Plot</th>
             <th class="py-3 px-4 font-bold">Notes</th>
             <th class="py-3 px-4 font-bold">Status</th>
           </tr>
@@ -79,7 +79,7 @@
     <div class="px-6 py-5 border-b border-slate-100 flex flex-wrap items-center justify-between gap-3">
       <div>
         <h2 class="text-lg font-extrabold text-slate-900">Landowner “Post Your Land” Submissions ({{ submissions | length }})</h2>
-        <p class="text-xs text-slate-500">Parcels submitted by landowners &amp; developers awaiting 7/12, EC &amp; RERA verification.</p>
+        <p class="text-xs text-slate-500">Parcels submitted by Bihar landowners &amp; developers awaiting Jamabandi, EC &amp; Bihar RERA verification.</p>
       </div>
       <a href="/post-land" class="text-xs font-bold text-emerald-700 hover:underline">Open Public Post-Land Form →</a>
     </div>
@@ -136,12 +136,13 @@
     </div>
 
     <form action="/portal/plots" method="post" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+      <input type="hidden" name="state" value="Bihar" />
       <div class="sm:col-span-2">
         <label class="block text-xs font-bold text-slate-700 mb-1">Plot Headline *</label>
-        <input type="text" name="title" required placeholder="e.g. Emerald Greens PMRDA NA Corner Plot — Wagholi" class="w-full rounded-xl border border-slate-300 px-3.5 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-600" />
+        <input type="text" name="title" required placeholder="e.g. Bodhi Park Raiyati Corner Plot — Domuhan, Gaya" class="w-full rounded-xl border border-slate-300 px-3.5 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-600" />
       </div>
       <div>
-        <label class="block text-xs font-bold text-slate-700 mb-1">Assigned RERA Agent *</label>
+        <label class="block text-xs font-bold text-slate-700 mb-1">Assigned Bihar RERA Advisor *</label>
         <select name="agent_id" required class="w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-600">
           {% for a in agents %}
             <option value="{{ a.id }}" {% if current_user.agent_id == a.id %}selected{% endif %}>{{ a.name }} ({{ a.city }})</option>
@@ -149,20 +150,16 @@
         </select>
       </div>
       <div>
-        <label class="block text-xs font-bold text-slate-700 mb-1">State *</label>
-        <select name="state" required class="w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-600">
-          {% for st in states %}
-            <option value="{{ st }}">{{ st }}</option>
+        <label class="block text-xs font-bold text-slate-700 mb-1">Bihar Corridor / City *</label>
+        <select name="city" required class="w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-600">
+          {% for c in cities %}
+            <option value="{{ c }}">{{ c }}, Bihar</option>
           {% endfor %}
         </select>
       </div>
-      <div>
-        <label class="block text-xs font-bold text-slate-700 mb-1">City *</label>
-        <input type="text" name="city" required placeholder="e.g. Pune" class="w-full rounded-xl border border-slate-300 px-3.5 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-600" />
-      </div>
-      <div>
-        <label class="block text-xs font-bold text-slate-700 mb-1">Locality / Corridor *</label>
-        <input type="text" name="locality" required placeholder="e.g. Wagholi–Kesnand Road" class="w-full rounded-xl border border-slate-300 px-3.5 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-600" />
+      <div class="sm:col-span-2">
+        <label class="block text-xs font-bold text-slate-700 mb-1">Locality / Mauza / Road *</label>
+        <input type="text" name="locality" required placeholder="e.g. Cherki Road, Chandauti, Domuhan, Manpur" class="w-full rounded-xl border border-slate-300 px-3.5 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-600" />
       </div>
       <div>
         <label class="block text-xs font-bold text-slate-700 mb-1">Land Type *</label>
@@ -174,35 +171,35 @@
       </div>
       <div>
         <label class="block text-xs font-bold text-slate-700 mb-1">Area in sq.ft *</label>
-        <input type="number" name="area_sqft" min="100" required placeholder="e.g. 2000" class="w-full rounded-xl border border-slate-300 px-3.5 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-600" />
+        <input type="number" name="area_sqft" min="100" required placeholder="e.g. 2042" class="w-full rounded-xl border border-slate-300 px-3.5 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-600" />
       </div>
       <div>
         <label class="block text-xs font-bold text-slate-700 mb-1">Area Display Label *</label>
-        <input type="text" name="area_display" required placeholder="e.g. 2,000 sq.ft (1.84 Guntha)" class="w-full rounded-xl border border-slate-300 px-3.5 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-600" />
+        <input type="text" name="area_display" required placeholder="e.g. 1.5 Katha (4.69 Decimal / 2,042 sq.ft)" class="w-full rounded-xl border border-slate-300 px-3.5 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-600" />
       </div>
       <div>
         <label class="block text-xs font-bold text-slate-700 mb-1">Total Price in INR *</label>
-        <input type="number" name="price_inr" min="100000" step="50000" required placeholder="e.g. 5800000" class="w-full rounded-xl border border-slate-300 px-3.5 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-600" />
+        <input type="number" name="price_inr" min="100000" step="50000" required placeholder="e.g. 2800000" class="w-full rounded-xl border border-slate-300 px-3.5 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-600" />
       </div>
       <div>
         <label class="block text-xs font-bold text-slate-700 mb-1">Latitude (optional map pin)</label>
-        <input type="number" step="any" name="latitude" placeholder="e.g. 18.5808" class="w-full rounded-xl border border-slate-300 px-3.5 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-600" />
+        <input type="number" step="any" name="latitude" placeholder="e.g. 24.7520" class="w-full rounded-xl border border-slate-300 px-3.5 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-600" />
       </div>
       <div>
         <label class="block text-xs font-bold text-slate-700 mb-1">Longitude (optional map pin)</label>
-        <input type="number" step="any" name="longitude" placeholder="e.g. 73.9787" class="w-full rounded-xl border border-slate-300 px-3.5 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-600" />
+        <input type="number" step="any" name="longitude" placeholder="e.g. 84.9850" class="w-full rounded-xl border border-slate-300 px-3.5 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-600" />
       </div>
       <div>
-        <label class="block text-xs font-bold text-slate-700 mb-1">RERA / Approval ID</label>
-        <input type="text" name="rera_id" value="RERA / Layout Sanction Verified" class="w-full rounded-xl border border-slate-300 px-3.5 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-600" />
+        <label class="block text-xs font-bold text-slate-700 mb-1">Bihar RERA / Approval ID</label>
+        <input type="text" name="rera_id" value="Bihar RERA / Layout Verified" class="w-full rounded-xl border border-slate-300 px-3.5 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-600" />
       </div>
       <div>
         <label class="block text-xs font-bold text-slate-700 mb-1">Title Status</label>
-        <input type="text" name="title_status" value="Clear Freehold Title • 30-Yr EC Checked" class="w-full rounded-xl border border-slate-300 px-3.5 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-600" />
+        <input type="text" name="title_status" value="Clear Raiyati Title • Online Jamabandi &amp; EC Checked" class="w-full rounded-xl border border-slate-300 px-3.5 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-600" />
       </div>
       <div>
         <label class="block text-xs font-bold text-slate-700 mb-1">Road Width (ft)</label>
-        <input type="number" name="road_width_ft" value="30" min="12" class="w-full rounded-xl border border-slate-300 px-3.5 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-600" />
+        <input type="number" name="road_width_ft" value="25" min="12" class="w-full rounded-xl border border-slate-300 px-3.5 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-600" />
       </div>
       <div class="sm:col-span-2 lg:col-span-3">
         <label class="block text-xs font-bold text-slate-700 mb-1">Highlights (comma separated)</label>

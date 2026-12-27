@@ -3,27 +3,53 @@ from __future__ import annotations
 import math
 from typing import Any, Optional
 
-# Conversion factors to square feet
+# Conversion factors to square feet (Bihar / Gaya Magadh standards first)
 UNIT_TO_SQFT: dict[str, tuple[str, float]] = {
+    "katha": ("Katha (Gaya / Patna — 3.125 Decimal)", 1361.25),
+    "decimal": ("Decimal / Dismil (Bihar Standard)", 435.6),
+    "dhur": ("Dhur (Bihar — 1/20 Katha)", 68.0625),
+    "bigha": ("Bigha (Bihar — 20 Katha)", 27225.0),
     "sqft": ("Square Feet (sq.ft)", 1.0),
     "sqyd": ("Square Yards / Gaj (sq.yd)", 9.0),
     "sqm": ("Square Meters (sq.m)", 10.7639104),
-    "guntha": ("Guntha (MH / KA / GJ)", 1089.0),
-    "cent": ("Cent (TN / KL / AP)", 435.6),
-    "acre": ("Acre", 43560.0),
-    "hectare": ("Hectare", 107639.104),
-    "bigha": ("Bigha (Pucca / North India)", 27225.0),
+    "acre": ("Acre (100 Decimal)", 43560.0),
 }
 
-# Approximate male/standard stamp duty + registration fee percentages by state
+# Bihar MVR Stamp Duty + Registration fee estimates by zone/corridor
 STATE_STAMP_DUTY: dict[str, dict[str, Any]] = {
-    "Maharashtra": {"stamp_pct": 6.0, "reg_pct": 1.0, "reg_cap_inr": 30000, "note": "Includes 1% metro cess in Pune/Mumbai; women buyers get 1% concession on residential transfers."},
-    "Karnataka": {"stamp_pct": 5.6, "reg_pct": 1.0, "reg_cap_inr": None, "note": "5% stamp duty + ~0.6% surcharge/cess for properties above ₹45L; 1% registration."},
-    "Telangana": {"stamp_pct": 5.5, "reg_pct": 2.0, "reg_cap_inr": None, "note": "Combined stamp duty, transfer duty, and registration totals ~7.5% on market/circle value."},
-    "Tamil Nadu": {"stamp_pct": 7.0, "reg_pct": 2.0, "reg_cap_inr": None, "note": "7% stamp duty + 2% registration fee on guideline or agreement value, whichever is higher."},
-    "Gujarat": {"stamp_pct": 4.9, "reg_pct": 1.0, "reg_cap_inr": None, "note": "4.9% stamp duty; women buyers are exempt from the 1% registration fee."},
-    "Uttar Pradesh": {"stamp_pct": 7.0, "reg_pct": 1.0, "reg_cap_inr": None, "note": "7% stamp duty (6% for women up to ₹10L slab) + 1% registration fee."},
+    "Gaya Municipal (Urban)": {
+        "stamp_pct": 6.3,
+        "reg_pct": 2.0,
+        "reg_cap_inr": None,
+        "note": "Bihar urban/municipal rate (~6.3% stamp duty + 2% registration on Bihar MVR or sale value). Women buyers get stamp duty concessions when buying from women/men under Bihar Nibandhan rules.",
+    },
+    "Bodh Gaya / Nagar Parishad": {
+        "stamp_pct": 6.3,
+        "reg_pct": 2.0,
+        "reg_cap_inr": None,
+        "note": "Applies to Bodh Gaya Nagar Parishad & Domuhan urban corridor (~6.3% stamp duty + 2% registration on official Bihar MVR circle rate).",
+    },
+    "Gaya Rural (Gram Panchayat)": {
+        "stamp_pct": 6.0,
+        "reg_pct": 2.0,
+        "reg_cap_inr": None,
+        "note": "Bihar rural Gram Panchayat zones (Cherki outer, Dobhi, Sujata green belt) carry ~6.0% stamp duty + 2% registration without urban local-body surcharge.",
+    },
+    "Patna Municipal (Urban)": {
+        "stamp_pct": 6.3,
+        "reg_pct": 2.0,
+        "reg_cap_inr": None,
+        "note": "Greater Patna / Bihta–Danapur urban rate (~6.3% stamp duty + 2% registration on Bihar MVR value).",
+    },
+    "Rajgir / Nalanda": {
+        "stamp_pct": 6.0,
+        "reg_pct": 2.0,
+        "reg_cap_inr": None,
+        "note": "Rajgir–Nalanda corridor (~6.0% stamp duty + 2% registration in rural belts; ~6.3% within Nagar Parishad limits).",
+    },
 }
+
+DEFAULT_BIHAR_DUTY = STATE_STAMP_DUTY["Gaya Municipal (Urban)"]
 
 
 def format_inr(amount: int | float) -> str:
@@ -40,11 +66,11 @@ def convert_land_area(
     value: float,
     from_unit: str,
     price_per_sqft: Optional[float] = None,
-    state: str = "Maharashtra",
+    state: str = "Gaya Municipal (Urban)",
 ) -> dict[str, Any]:
     unit_key = from_unit.strip().lower()
     if unit_key not in UNIT_TO_SQFT:
-        unit_key = "sqft"
+        unit_key = "katha"
 
     source_label, factor = UNIT_TO_SQFT[unit_key]
     area_sqft = value * factor
@@ -63,15 +89,15 @@ def convert_land_area(
     cost_breakdown = None
     if price_per_sqft is not None and price_per_sqft > 0:
         base_price = area_sqft * price_per_sqft
-        duty_cfg = STATE_STAMP_DUTY.get(state, STATE_STAMP_DUTY["Maharashtra"])
+        duty_cfg = STATE_STAMP_DUTY.get(state, DEFAULT_BIHAR_DUTY)
         stamp_duty = base_price * (duty_cfg["stamp_pct"] / 100.0)
         reg_fee = base_price * (duty_cfg["reg_pct"] / 100.0)
         if duty_cfg["reg_cap_inr"] is not None:
             reg_fee = min(reg_fee, float(duty_cfg["reg_cap_inr"]))
-        legal_due_diligence = 25000.0
+        legal_due_diligence = 18000.0
         total_landed_cost = base_price + stamp_duty + reg_fee + legal_due_diligence
         cost_breakdown = {
-            "state": state,
+            "state": state if state in STATE_STAMP_DUTY else "Gaya Municipal (Urban)",
             "base_price_inr": int(round(base_price)),
             "base_price_formatted": format_inr(base_price),
             "stamp_pct": duty_cfg["stamp_pct"],
@@ -102,7 +128,7 @@ def calculate_plot_emi(
     interest_rate_pct: float = 9.15,
     tenure_years: int = 15,
 ) -> dict[str, Any]:
-    """Calculate Indian Plot Loan EMI (banks typically finance 70-75% LTV on NA/authority plots)."""
+    """Calculate Bihar Plot Loan EMI (SBI, PNB, HDFC typically finance 70-75% LTV on approved plots)."""
     price = max(100_000.0, float(property_price_inr))
     dp_pct = min(80.0, max(10.0, float(down_payment_pct)))
     rate = min(20.0, max(1.0, float(interest_rate_pct)))
@@ -139,5 +165,5 @@ def calculate_plot_emi(
         "recommended_income_formatted": f"₹{int(round(recommended_monthly_income)):,}/mo",
         "principal_share_pct": round((loan_amount / total_payable) * 100.0, 1),
         "interest_share_pct": round((total_interest / total_payable) * 100.0, 1),
-        "note": "Indian banks (SBI, HDFC, ICICI) typically fund up to 70–75% LTV on NA / Authority-approved residential plots; agricultural parcels generally require self-funding.",
+        "note": "Banks in Bihar (SBI, PNB, HDFC, ICICI) typically fund up to 70–75% LTV on Bihar RERA / Municipal-approved residential plots with clear Jamabandi & LPC; agricultural/farmhouse land usually requires self-funding.",
     }

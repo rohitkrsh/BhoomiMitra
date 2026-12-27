@@ -245,7 +245,7 @@
           <!-- Estimated Closing Cost Breakdown -->
           {% if duty_estimate.cost_breakdown %}
           <div class="bg-slate-50 rounded-2xl border border-slate-200 p-5">
-            <h3 class="font-bold text-slate-900 text-base mb-1">Estimated All-In Closing Cost ({{ plot.state }})</h3>
+            <h3 class="font-bold text-slate-900 text-base mb-1">Estimated All-In Closing Cost ({{ duty_estimate.cost_breakdown.state }})</h3>
             <p class="text-xs text-slate-500 mb-4">{{ duty_estimate.cost_breakdown.note }}</p>
             <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 text-sm">
               <div class="bg-white rounded-xl p-3 border border-slate-200">
@@ -334,8 +334,8 @@
           <span><strong>★ {{ agent.rating }}</strong> rating</span>
         </div>
 
-        <h4 class="font-bold text-slate-900 text-sm mt-5 mb-1">Request Legal Docket &amp; Site Visit</h4>
-        <p class="text-xs text-slate-500 mb-4">Free buyer consultation — get 7/12 / EC copies reviewed with {{ agent.name.split()[0] }}.</p>
+        <h4 class="font-bold text-slate-900 text-sm mt-5 mb-1">Request Jamabandi Docket &amp; Site Visit</h4>
+        <p class="text-xs text-slate-500 mb-4">Free buyer consultation — review Jamabandi, LPC &amp; 30-Yr EC with {{ agent.name.split()[0] }}.</p>
 
         <div id="plot-booking-area">
           <form
@@ -352,7 +352,7 @@
 
             <div>
               <label class="block text-xs font-bold text-slate-700 mb-1">Your Full Name *</label>
-              <input type="text" name="buyer_name" value="{{ current_user.name if current_user else '' }}" required placeholder="e.g. Rohan Sharma" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-600" />
+              <input type="text" name="buyer_name" value="{{ current_user.name if current_user else '' }}" required placeholder="e.g. Rohan Kumar" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-600" />
             </div>
             <div>
               <label class="block text-xs font-bold text-slate-700 mb-1">Phone / WhatsApp *</label>
@@ -364,7 +364,7 @@
             </div>
             <div>
               <label class="block text-xs font-bold text-slate-700 mb-1">Questions for the Advisor</label>
-              <textarea name="message" rows="3" placeholder="Ask about bank loan eligibility, road width, EC copy, or weekend site visit..." class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-600"></textarea>
+              <textarea name="message" rows="3" placeholder="Ask about Jamabandi Register-II, SBI/PNB plot loan, Dakhil-Kharij, or a Gaya site visit..." class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-600"></textarea>
             </div>
             <button type="submit" class="w-full py-2.5 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white font-bold text-sm shadow-sm transition">
               Book Free Site Visit &amp; Title Walkthrough

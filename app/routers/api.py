@@ -103,21 +103,24 @@ def api_create_plot(request: Request, payload: LandPlotCreate) -> dict[str, obje
 
 
 @router.get("/agents")
+@router.get("/advisors")
 def api_list_agents(
     request: Request,
     state: Optional[str] = None,
+    city: Optional[str] = None,
     specialty: Optional[str] = None,
     q: Optional[str] = None,
 ) -> dict[str, object]:
-    agents = _get_db(request).list_agents(state=state, specialty=specialty, q=q)
+    agents = _get_db(request).list_agents(state=state, city=city, specialty=specialty, q=q)
     return {"count": len(agents), "items": agents}
 
 
 @router.get("/agents/{agent_id}")
+@router.get("/advisors/{agent_id}")
 def api_get_agent(request: Request, agent_id: int) -> dict[str, object]:
     agent = _get_db(request).get_agent(agent_id)
     if not agent:
-        raise HTTPException(status_code=404, detail="Agent not found")
+        raise HTTPException(status_code=404, detail="Land advisor not found")
     return agent
 
 

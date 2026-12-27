@@ -6,7 +6,7 @@
   <div class="bg-white rounded-3xl border border-slate-200 shadow-sm p-7 sm:p-8">
     <div class="text-center mb-6">
       <h1 class="text-2xl font-extrabold text-slate-900">Create your BhoomiMitra Account</h1>
-      <p class="text-xs sm:text-sm text-slate-500 mt-1">Join as a Land Buyer to shortlist plots &amp; scan documents, or as a Human Land Agent to manage leads.</p>
+      <p class="text-xs sm:text-sm text-slate-500 mt-1">Join as a Land Buyer to shortlist Gaya &amp; Bihar plots, or as a Human Land Advisor to manage buyer consultations.</p>
     </div>
 
     {% if error %}
@@ -29,7 +29,7 @@
           <label class="flex items-center gap-2.5 p-3 rounded-xl border border-slate-200 cursor-pointer has-[:checked]:border-emerald-600 has-[:checked]:bg-emerald-50">
             <input type="radio" name="role" value="agent" {% if selected_role == 'agent' %}checked{% endif %} onchange="toggleAgentFields(true)" class="text-emerald-700 focus:ring-emerald-600" />
             <div>
-              <div class="text-xs font-extrabold text-slate-900">Land Agent</div>
+              <div class="text-xs font-extrabold text-slate-900">Land Advisor</div>
               <div class="text-[10px] text-slate-500">Publish plots &amp; leads CRM</div>
             </div>
           </label>
@@ -58,17 +58,14 @@
       </div>
 
       <div id="agent-extra-fields" class="{% if selected_role != 'agent' %}hidden{% endif %} grid grid-cols-1 sm:grid-cols-2 gap-3.5 bg-slate-50 p-3.5 rounded-2xl border border-slate-200">
-        <div>
-          <label class="block text-xs font-bold text-slate-700 mb-1">Operating State</label>
-          <select name="state" class="w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm">
-            {% for st in states %}
-              <option value="{{ st }}">{{ st }}</option>
+        <input type="hidden" name="state" value="Bihar" />
+        <div class="sm:col-span-2">
+          <label class="block text-xs font-bold text-slate-700 mb-1">Primary Bihar Corridor</label>
+          <select name="city" class="w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm">
+            {% for c in cities %}
+              <option value="{{ c }}">{{ c }}, Bihar</option>
             {% endfor %}
           </select>
-        </div>
-        <div>
-          <label class="block text-xs font-bold text-slate-700 mb-1">Operating City</label>
-          <input type="text" name="city" value="Pune" placeholder="e.g. Pune, Bengaluru" class="w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm" />
         </div>
       </div>
 

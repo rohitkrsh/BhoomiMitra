@@ -23,8 +23,8 @@ def create_app(database: Database | None = None) -> FastAPI:
         yield
 
     application = FastAPI(
-        title=f"{APP_NAME} — India Land Advisory & Verified Plots",
-        description="Real estate startup platform combining RERA-verified human land advisors, AI land guidance, Leaflet map discovery, and PDF land document analysis.",
+        title=f"{APP_NAME} — Gaya & Bihar Land Advisory & Verified Plots",
+        description="Real estate platform focused on Gaya, Bodh Gaya, and Bihar — combining Bihar RERA Land Advisors, AI land due-diligence, interactive map discovery, and Jamabandi/Khatiyan PDF analysis.",
         version="2.0.0",
         lifespan=lifespan,
     )

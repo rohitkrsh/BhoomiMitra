@@ -1,5 +1,5 @@
 {% extends "base.html" %}
-{% block title %}Verified Land Plots &amp; Interactive Map — BhoomiMitra{% endblock %}
+{% block title %}Gaya &amp; Bihar Verified Plots &amp; Corridor Map — BhoomiMitra{% endblock %}
 
 {% block head_extra %}
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
@@ -11,14 +11,14 @@
   <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-9">
     <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
       <div>
-        <span class="text-xs font-bold uppercase tracking-wider text-emerald-700">Title-Screened Marketplace</span>
-        <h1 class="text-3xl font-extrabold text-slate-900 mt-1">Explore Verified Land Plots &amp; Corridor Map</h1>
+        <span class="text-xs font-bold uppercase tracking-wider text-emerald-700">Gaya &amp; Bihar Verified Marketplace</span>
+        <h1 class="text-3xl font-extrabold text-slate-900 mt-1">Explore Verified Plots &amp; Gaya Corridor Map</h1>
         <p class="text-sm sm:text-base text-slate-600 mt-1.5 max-w-2xl">
-          Filter by state, land category, budget, or keyword. Both the interactive map pins and plot cards update live.
+          Filter across Bodh Gaya, Gaya Airport, Chandauti, Manpur, Dobhi, Patna &amp; Rajgir. Map pins and plot cards update live.
         </p>
       </div>
       <a href="/documents" class="shrink-0 inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-900 text-xs font-bold hover:bg-emerald-100 transition">
-        Have your own 7/12 or EC PDF? Scan it →
+        Have a Jamabandi or Kewala PDF? Scan it →
       </a>
     </div>
 
@@ -33,22 +33,22 @@
     >
       <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-6 gap-3">
         <div class="lg:col-span-2">
-          <label for="plot-search" class="block text-xs font-bold text-slate-600 mb-1">Search City, Locality or Keyword</label>
+          <label for="plot-search" class="block text-xs font-bold text-slate-600 mb-1">Search Locality, Road or Keyword</label>
           <input
             id="plot-search"
             type="text"
             name="q"
             value="{{ search_query }}"
-            placeholder="e.g. Pune, Devanahalli, HMDA, Corner..."
+            placeholder="e.g. Domuhan, Cherki, Chandauti, Manpur, Dobhi..."
             class="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-600"
           />
         </div>
         <div>
-          <label class="block text-xs font-bold text-slate-600 mb-1">State</label>
-          <select name="state" class="w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-600">
-            <option value="">All States</option>
-            {% for s in states %}
-              <option value="{{ s }}" {% if selected_state == s %}selected{% endif %}>{{ s }}</option>
+          <label class="block text-xs font-bold text-slate-600 mb-1">Bihar Corridor / Area</label>
+          <select name="city" class="w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-600">
+            <option value="">All Gaya &amp; Bihar</option>
+            {% for c in cities %}
+              <option value="{{ c }}" {% if selected_city == c %}selected{% endif %}>{{ c }}</option>
             {% endfor %}
           </select>
         </div>
@@ -65,11 +65,11 @@
           <label class="block text-xs font-bold text-slate-600 mb-1">Max Budget</label>
           <select name="max_budget_lakhs" class="w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-600">
             <option value="">Any Budget</option>
+            <option value="25" {% if selected_budget == '25' %}selected{% endif %}>Up to ₹25 Lakh</option>
+            <option value="40" {% if selected_budget == '40' %}selected{% endif %}>Up to ₹40 Lakh</option>
             <option value="50" {% if selected_budget == '50' %}selected{% endif %}>Up to ₹50 Lakh</option>
             <option value="75" {% if selected_budget == '75' %}selected{% endif %}>Up to ₹75 Lakh</option>
             <option value="100" {% if selected_budget == '100' %}selected{% endif %}>Up to ₹1 Crore</option>
-            <option value="150" {% if selected_budget == '150' %}selected{% endif %}>Up to ₹1.5 Crore</option>
-            <option value="250" {% if selected_budget == '250' %}selected{% endif %}>Up to ₹2.5 Crore</option>
           </select>
         </div>
         <div>
@@ -174,7 +174,7 @@
     <div class="px-5 py-3.5 border-b border-slate-100 flex items-center justify-between gap-2">
       <div class="flex items-center gap-2">
         <span class="w-2.5 h-2.5 rounded-full bg-emerald-600"></span>
-        <h2 class="text-sm font-extrabold text-slate-900">Interactive India Verified Land Map</h2>
+        <h2 class="text-sm font-extrabold text-slate-900">Interactive Gaya &amp; Bihar Verified Land Map</h2>
       </div>
       <span id="map-pin-count" class="text-xs font-bold text-emerald-700">{{ plots | length }} pins displayed</span>
     </div>
@@ -255,7 +255,7 @@
     const mapEl = document.getElementById('plots-leaflet-map');
     if (!mapEl || typeof L === 'undefined') return;
 
-    bmMap = L.map('plots-leaflet-map', { scrollWheelZoom: false }).setView([20.5937, 78.9629], 5);
+    bmMap = L.map('plots-leaflet-map', { scrollWheelZoom: false }).setView([24.7914, 85.0002], 10);
     L.tileLayer('https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png', {
       maxZoom: 19,
       attribution: '&copy; OpenStreetMap &copy; CARTO'
@@ -296,11 +296,11 @@
     });
 
     if (bounds.length === 1) {
-      bmMap.setView(bounds[0], 11);
+      bmMap.setView(bounds[0], 13);
     } else if (bounds.length > 1) {
-      bmMap.fitBounds(bounds, { padding: [40, 40], maxZoom: 11 });
+      bmMap.fitBounds(bounds, { padding: [40, 40], maxZoom: 12 });
     } else {
-      bmMap.setView([20.5937, 78.9629], 5);
+      bmMap.setView([24.7914, 85.0002], 10);
     }
   };
 

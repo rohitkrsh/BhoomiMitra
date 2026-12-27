@@ -7,7 +7,7 @@
     <div>
       <span class="text-xs font-bold uppercase tracking-wider text-emerald-700">Buyer Workspace</span>
       <h1 class="text-3xl font-extrabold text-slate-900 mt-1">Welcome back, {{ current_user.name }}</h1>
-      <p class="text-sm text-slate-600 mt-1">Track your shortlisted verified plots, booked human-agent consultations, and PDF legal document scans.</p>
+      <p class="text-sm text-slate-600 mt-1">Track your shortlisted Gaya &amp; Bihar plots, booked Land Advisor consultations, and Jamabandi/EC PDF scans.</p>
     </div>
     <div class="flex flex-wrap gap-2.5">
       <a href="/plots" class="px-4 py-2.5 rounded-xl border border-slate-200 text-xs font-bold text-slate-700 hover:bg-slate-50">Browse Plots &amp; Map</a>
@@ -72,7 +72,7 @@
     <div class="bg-white rounded-3xl border border-slate-200 p-6 shadow-sm">
       <div class="flex items-center justify-between mb-4">
         <h2 class="text-lg font-extrabold text-slate-900">Your Advisory Consultations</h2>
-        <a href="/agents#book-consultation" class="text-xs font-bold text-emerald-700 hover:underline">Book New Call</a>
+        <a href="/advisors#book-consultation" class="text-xs font-bold text-emerald-700 hover:underline">Book New Call</a>
       </div>
       {% if consultations %}
         <div class="space-y-3">
@@ -90,7 +90,7 @@
           {% endfor %}
         </div>
       {% else %}
-        <p class="text-xs text-slate-500">You haven't booked a consultation yet. Pick any RERA human advisor or plot to schedule a free call.</p>
+        <p class="text-xs text-slate-500">You haven't booked a consultation yet. Pick any Gaya/Bihar Land Advisor or plot to schedule a free call.</p>
       {% endif %}
     </div>
 
@@ -118,7 +118,7 @@
           {% endfor %}
         </div>
       {% else %}
-        <p class="text-xs text-slate-500">Upload a 7/12 Utara, Encumbrance Certificate (EC), Patta, or Sale Deed PDF to check for legal red flags.</p>
+        <p class="text-xs text-slate-500">Upload a Bihar Jamabandi Register-II, Khatiyan, LPC, Gaya Registry EC, or Kewala PDF to check for legal red flags.</p>
       {% endif %}
     </div>
   </div>

@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>{% block title %}BhoomiMitra — Buy the Right Land with Confidence{% endblock %}</title>
+  <title>{% block title %}BhoomiMitra — Gaya &amp; Bihar Verified Plots &amp; Land Advisors{% endblock %}</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet" />
@@ -81,14 +81,14 @@
           </div>
           <div>
             <span class="font-display font-extrabold text-xl tracking-tight text-slate-900 block leading-none">Bhoomi<span class="text-emerald-600">Mitra</span></span>
-            <span class="text-[10px] font-bold uppercase tracking-wider text-slate-500">Verified Plots &amp; Land</span>
+            <span class="text-[10px] font-bold uppercase tracking-wider text-slate-500">Gaya &amp; Bihar Land Advisory</span>
           </div>
         </a>
 
         <nav class="hidden lg:flex items-center gap-1 text-sm font-semibold">
           <a href="/plots" class="px-3 py-2 rounded-lg transition {% if active_nav == 'plots' %}bg-emerald-50 text-emerald-700{% else %}text-slate-700 hover:text-emerald-700 hover:bg-slate-50{% endif %}">Buy Plots</a>
           <a href="/compare" class="px-3 py-2 rounded-lg transition {% if active_nav == 'compare' %}bg-emerald-50 text-emerald-700{% else %}text-slate-700 hover:text-emerald-700 hover:bg-slate-50{% endif %}">Compare</a>
-          <a href="/agents" class="px-3 py-2 rounded-lg transition {% if active_nav == 'agents' %}bg-emerald-50 text-emerald-700{% else %}text-slate-700 hover:text-emerald-700 hover:bg-slate-50{% endif %}">Agents</a>
+          <a href="/advisors" class="px-3 py-2 rounded-lg transition {% if active_nav == 'advisors' %}bg-emerald-50 text-emerald-700{% else %}text-slate-700 hover:text-emerald-700 hover:bg-slate-50{% endif %}">Land Advisors</a>
           <a href="/advisor" class="px-3 py-2 rounded-lg transition flex items-center gap-1.5 {% if active_nav == 'advisor' %}bg-emerald-50 text-emerald-700{% else %}text-slate-700 hover:text-emerald-700 hover:bg-slate-50{% endif %}">
             <span class="w-2 h-2 rounded-full bg-emerald-500"></span>
             AI Advisor
@@ -105,7 +105,7 @@
           {% if current_user %}
             {% if current_user.role == 'agent' %}
               <a href="/portal" class="inline-flex items-center gap-1.5 text-xs font-bold px-3 py-2 rounded-lg border transition {% if active_nav == 'portal' %}border-emerald-300 bg-emerald-50 text-emerald-800{% else %}border-slate-200 text-slate-700 hover:bg-slate-50{% endif %}">
-                Agent Portal
+                Advisor Portal
               </a>
             {% else %}
               <a href="/dashboard" class="inline-flex items-center gap-1.5 text-xs font-bold px-3 py-2 rounded-lg border transition {% if active_nav == 'dashboard' %}border-emerald-300 bg-emerald-50 text-emerald-800{% else %}border-slate-200 text-slate-700 hover:bg-slate-50{% endif %}">
@@ -114,7 +114,7 @@
             {% endif %}
             <div class="hidden sm:flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-slate-100 text-xs">
               <span class="font-bold text-slate-800 max-w-[100px] truncate">{{ current_user.name.split()[0] }}</span>
-              <span class="text-[10px] font-extrabold uppercase px-1.5 py-0.5 rounded bg-emerald-700 text-white">{{ current_user.role }}</span>
+              <span class="text-[10px] font-extrabold uppercase px-1.5 py-0.5 rounded bg-emerald-700 text-white">{{ 'advisor' if current_user.role == 'agent' else current_user.role }}</span>
             </div>
             <form action="/logout" method="post" class="inline">
               <button type="submit" class="text-xs font-semibold px-2.5 py-2 rounded-lg text-slate-600 hover:text-rose-700 hover:bg-rose-50 transition">
@@ -137,7 +137,7 @@
         <a href="/" class="shrink-0 px-3 py-1.5 rounded-full {% if active_nav == 'home' %}bg-emerald-700 text-white{% else %}bg-slate-100 text-slate-700{% endif %}">Home</a>
         <a href="/plots" class="shrink-0 px-3 py-1.5 rounded-full {% if active_nav == 'plots' %}bg-emerald-700 text-white{% else %}bg-slate-100 text-slate-700{% endif %}">Plots &amp; Map</a>
         <a href="/compare" class="shrink-0 px-3 py-1.5 rounded-full {% if active_nav == 'compare' %}bg-emerald-700 text-white{% else %}bg-slate-100 text-slate-700{% endif %}">Compare</a>
-        <a href="/agents" class="shrink-0 px-3 py-1.5 rounded-full {% if active_nav == 'agents' %}bg-emerald-700 text-white{% else %}bg-slate-100 text-slate-700{% endif %}">Agents</a>
+        <a href="/advisors" class="shrink-0 px-3 py-1.5 rounded-full {% if active_nav == 'advisors' %}bg-emerald-700 text-white{% else %}bg-slate-100 text-slate-700{% endif %}">Land Advisors</a>
         <a href="/advisor" class="shrink-0 px-3 py-1.5 rounded-full {% if active_nav == 'advisor' %}bg-emerald-700 text-white{% else %}bg-slate-100 text-slate-700{% endif %}">AI Advisor</a>
         <a href="/documents" class="shrink-0 px-3 py-1.5 rounded-full {% if active_nav == 'documents' %}bg-emerald-700 text-white{% else %}bg-slate-100 text-slate-700{% endif %}">PDF Scan</a>
         <a href="/guides" class="shrink-0 px-3 py-1.5 rounded-full {% if active_nav == 'guides' %}bg-emerald-700 text-white{% else %}bg-slate-100 text-slate-700{% endif %}">Tools</a>
@@ -164,33 +164,33 @@
           <span class="font-display font-extrabold text-white text-xl">BhoomiMitra</span>
         </div>
         <p class="text-sm text-slate-400 max-w-md leading-relaxed">
-          India's buyer-first land advisory platform. Combining RERA-registered human land specialists, interactive map discovery, PDF legal document scanning, and AI due-diligence.
+          Gaya &amp; Bihar's buyer-first land advisory platform. Combining Bihar RERA-registered human Land Advisors, interactive map discovery, Jamabandi/Khatiyan PDF scanning, and AI due-diligence.
         </p>
       </div>
       <div>
         <h4 class="text-xs font-bold uppercase tracking-wider text-slate-400 mb-3">Platform</h4>
         <ul class="space-y-2 text-sm">
-          <li><a href="/plots" class="hover:text-white transition">Verified Plots &amp; Map</a></li>
+          <li><a href="/plots" class="hover:text-white transition">Gaya &amp; Bihar Plots &amp; Map</a></li>
           <li><a href="/compare" class="hover:text-white transition">Compare Plots Side-by-Side</a></li>
           <li><a href="/post-land" class="hover:text-white transition">Post Your Land (Free)</a></li>
-          <li><a href="/agents" class="hover:text-white transition">RERA Human Agents</a></li>
+          <li><a href="/advisors" class="hover:text-white transition">Bihar RERA Land Advisors</a></li>
           <li><a href="/advisor" class="hover:text-white transition">AI Land Advisor</a></li>
-          <li><a href="/documents" class="hover:text-white transition">PDF Legal Analyzer</a></li>
-          <li><a href="/guides" class="hover:text-white transition">EMI, Stamp Duty &amp; Guides</a></li>
+          <li><a href="/documents" class="hover:text-white transition">Jamabandi / EC PDF Scanner</a></li>
+          <li><a href="/guides" class="hover:text-white transition">Katha/Decimal, EMI &amp; Guides</a></li>
         </ul>
       </div>
       <div>
         <h4 class="text-xs font-bold uppercase tracking-wider text-slate-400 mb-3">Accounts &amp; API</h4>
         <ul class="space-y-2 text-sm">
           <li><a href="/dashboard" class="hover:text-white transition">Buyer Dashboard</a></li>
-          <li><a href="/portal" class="hover:text-white transition">Agent Lead Portal</a></li>
+          <li><a href="/portal" class="hover:text-white transition">Advisor Lead Portal</a></li>
           <li><a href="/docs" class="hover:text-white transition">REST API Docs (Swagger)</a></li>
           <li><a href="/api/health" class="hover:text-white transition">System Health</a></li>
         </ul>
       </div>
     </div>
     <div class="border-t border-slate-800 py-4 text-center text-xs text-slate-500">
-      BhoomiMitra Real Estate Tech Platform • Always perform an independent advocate title search prior to final sale-deed registration.
+      BhoomiMitra Gaya &amp; Bihar Land Platform • Always verify live Jamabandi on biharbhumi.bihar.gov.in and obtain a 30-year Sub-Registrar EC before Kewala registration.
     </div>
   </footer>
 </body>

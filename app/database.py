@@ -11,28 +11,27 @@ from typing import Any, Iterator, Optional
 from app.config import DATABASE_PATH
 from app.services.calculator import calculate_plot_emi, format_inr
 
-DEFAULT_STATE_COORDS: dict[str, tuple[float, float]] = {
-    "Maharashtra": (18.5204, 73.8567),
-    "Karnataka": (12.9716, 77.5946),
-    "Telangana": (17.3850, 78.4867),
-    "Tamil Nadu": (13.0827, 80.2707),
-    "Gujarat": (23.0225, 72.5714),
-    "Uttar Pradesh": (28.4744, 77.5040),
+DEFAULT_CITY_COORDS: dict[str, tuple[float, float]] = {
+    "Gaya": (24.7914, 85.0002),
+    "Bodh Gaya": (24.6961, 84.9911),
+    "Dobhi": (24.5364, 84.9102),
+    "Patna": (25.5941, 85.1376),
+    "Rajgir": (25.0279, 85.4192),
 }
 
 SEEDED_PLOT_COORDS: dict[str, tuple[float, float]] = {
-    "greenridge-na-plots-hinjewadi-annexe": (18.5913, 73.7192),
-    "devanahalli-biaapa-aero-meadows": (13.2473, 77.7126),
-    "shadnagar-hmda-golden-oaks": (17.0717, 78.2044),
-    "karjat-sahyadri-organic-farmhouse-land": (18.9107, 73.3235),
-    "ecr-chennai-coastal-breeze-dtcp": (12.7897, 80.2496),
-    "sanand-auda-tp-commercial-plot": (22.9912, 72.3788),
-    "yeida-sector-18-authority-plot-jewar": (28.2584, 77.5960),
-    "doddaballapura-fertile-agri-farmland": (13.3422, 77.5941),
+    "bodh-gaya-domuhan-residential-plots": (24.7165, 84.9912),
+    "gaya-airport-cherki-road-plots": (24.7485, 84.9532),
+    "chandauti-tekari-road-corner-plot": (24.8054, 84.9718),
+    "manpur-buniyadganj-gated-plots": (24.8098, 85.0286),
+    "dobhi-nh19-commercial-logistics-land": (24.5364, 84.9102),
+    "bodh-gaya-sujata-farmhouse-orchard": (24.7024, 85.0128),
+    "patna-bihta-airport-corridor-plots": (25.5632, 84.8814),
+    "rajgir-nalanda-eco-villa-land": (25.0279, 85.4192),
 }
 
 SEEDED_PLOT_ENRICHMENT: dict[str, dict[str, Any]] = {
-    "greenridge-na-plots-hinjewadi-annexe": {
+    "bodh-gaya-domuhan-residential-plots": {
         "facing": "East",
         "is_corner": 1,
         "is_gated": 1,
@@ -40,39 +39,39 @@ SEEDED_PLOT_ENRICHMENT: dict[str, dict[str, Any]] = {
         "possession_status": "Ready for Construction",
         "seller_type": "RERA Developer",
         "bank_approved": 1,
-        "locality_avg_sqft": 3320,
+        "locality_avg_sqft": 1480,
         "landmarks": [
-            {"name": "Hinjewadi IT Park Ph-3", "distance": "4.2 km", "time": "12 mins", "type": "Work Hub"},
-            {"name": "Pune Metro Line 3 (Maan)", "distance": "3.8 km", "time": "10 mins", "type": "Transit"},
-            {"name": "Ruby Hall Clinic Hinjewadi", "distance": "5.5 km", "time": "14 mins", "type": "Hospital"},
-            {"name": "Mumbai–Pune Expressway", "distance": "8.4 km", "time": "18 mins", "type": "Highway"},
+            {"name": "Mahabodhi Temple (Bodh Gaya)", "distance": "3.4 km", "time": "8 mins", "type": "Landmark"},
+            {"name": "Magadh University Main Gate", "distance": "2.1 km", "time": "5 mins", "type": "Education"},
+            {"name": "Gaya International Airport", "distance": "5.8 km", "time": "12 mins", "type": "Airport"},
+            {"name": "NH-22 (Gaya–Dobhi Four-Lane)", "distance": "1.2 km", "time": "3 mins", "type": "Highway"},
         ],
         "locality_ratings": {
-            "overall": 4.6,
-            "reviews_count": 142,
-            "connectivity": 4.7,
+            "overall": 4.7,
+            "reviews_count": 118,
+            "connectivity": 4.8,
             "water_power": 4.5,
             "safety": 4.8,
             "growth": 4.9,
             "pros": [
-                "Strong IT-corridor rental & villa demand near Hinjewadi Ph-3",
-                "PMRDA Ring Road & Metro Line 3 driving steady YoY appreciation",
-                "Concrete internal roads & clear MIDC water supply",
+                "Flagship Bodh Gaya–Domuhan corridor with steady tourist & residential demand",
+                "Clear Raiyati Jamabandi, Bihar RERA sanction & wide 30 ft PCC road",
+                "12 mins to Gaya International Airport & NH-22 four-lane connectivity",
             ],
             "cons": [
-                "Peak-hour traffic near Hinjewadi Phase 1 junction",
-                "Premium corner plots sell out quickly in sanctioned layouts",
+                "Corner plots near Domuhan More appreciate quickly and sell fast",
+                "Check seasonal drainage slope on interior plots off the main road",
             ],
         },
         "price_trend": [
-            {"year": "2022", "rate": 2250},
-            {"year": "2023", "rate": 2520},
-            {"year": "2024", "rate": 2840},
-            {"year": "2025", "rate": 3090},
-            {"year": "2026", "rate": 3320},
+            {"year": "2022", "rate": 980},
+            {"year": "2023", "rate": 1100},
+            {"year": "2024", "rate": 1240},
+            {"year": "2025", "rate": 1360},
+            {"year": "2026", "rate": 1480},
         ],
     },
-    "devanahalli-biaapa-aero-meadows": {
+    "gaya-airport-cherki-road-plots": {
         "facing": "East",
         "is_corner": 0,
         "is_gated": 1,
@@ -80,159 +79,119 @@ SEEDED_PLOT_ENRICHMENT: dict[str, dict[str, Any]] = {
         "possession_status": "Ready for Construction",
         "seller_type": "RERA Developer",
         "bank_approved": 1,
-        "locality_avg_sqft": 5050,
+        "locality_avg_sqft": 1320,
         "landmarks": [
-            {"name": "Kempegowda Intl Airport", "distance": "9.5 km", "time": "15 mins", "type": "Airport"},
-            {"name": "Satellite Town Ring Road (STRR)", "distance": "2.1 km", "time": "5 mins", "type": "Highway"},
-            {"name": "Foxconn & Aerospace SEZ", "distance": "7.2 km", "time": "14 mins", "type": "Work Hub"},
-            {"name": "Akash Super Speciality Hospital", "distance": "6.0 km", "time": "12 mins", "type": "Hospital"},
-        ],
-        "locality_ratings": {
-            "overall": 4.7,
-            "reviews_count": 188,
-            "connectivity": 4.8,
-            "water_power": 4.4,
-            "safety": 4.7,
-            "growth": 4.9,
-            "pros": [
-                "Flagship North Bengaluru airport & Aerospace SEZ appreciation belt",
-                "Clean BIAAPA release orders with A-Khata / E-Khata clarity",
-                "Wide IVC Road corridor with low density & green cover",
-            ],
-            "cons": [
-                "Cauvery pipeline still expanding; layouts rely on dual borewells",
-                "Daily commute to South Bengaluru IT hubs takes 60+ mins",
-            ],
-        },
-        "price_trend": [
-            {"year": "2022", "rate": 3250},
-            {"year": "2023", "rate": 3700},
-            {"year": "2024", "rate": 4180},
-            {"year": "2025", "rate": 4620},
-            {"year": "2026", "rate": 5050},
-        ],
-    },
-    "shadnagar-hmda-golden-oaks": {
-        "facing": "North-East",
-        "is_corner": 1,
-        "is_gated": 1,
-        "boundary_wall": 1,
-        "possession_status": "Ready to Register",
-        "seller_type": "RERA Developer",
-        "bank_approved": 1,
-        "locality_avg_sqft": 1950,
-        "landmarks": [
-            {"name": "NH-44 Bangalore Highway", "distance": "2.4 km", "time": "5 mins", "type": "Highway"},
-            {"name": "Regional Ring Road (RRR) Node", "distance": "4.0 km", "time": "8 mins", "type": "Transit"},
-            {"name": "Microsoft / Amazon Data Parks", "distance": "12 km", "time": "18 mins", "type": "Work Hub"},
-            {"name": "Rajiv Gandhi Intl Airport", "distance": "29 km", "time": "32 mins", "type": "Airport"},
-        ],
-        "locality_ratings": {
-            "overall": 4.4,
-            "reviews_count": 96,
-            "connectivity": 4.5,
-            "water_power": 4.3,
-            "safety": 4.4,
-            "growth": 4.7,
-            "pros": [
-                "Affordable entry ticket inside HMDA final-sanctioned layout",
-                "Strong logistics, warehousing & data-center spillover along NH-44",
-                "Verified outside lake FTL & Section 22A prohibited lists",
-            ],
-            "cons": [
-                "Social retail & schools are still developing in immediate 3 km radius",
-                "Best suited for 4–6 year investment horizon",
-            ],
-        },
-        "price_trend": [
-            {"year": "2022", "rate": 1220},
-            {"year": "2023", "rate": 1410},
-            {"year": "2024", "rate": 1600},
-            {"year": "2025", "rate": 1780},
-            {"year": "2026", "rate": 1950},
-        ],
-    },
-    "karjat-sahyadri-organic-farmhouse-land": {
-        "facing": "North",
-        "is_corner": 0,
-        "is_gated": 0,
-        "boundary_wall": 1,
-        "possession_status": "Ready to Register",
-        "seller_type": "Direct Owner",
-        "bank_approved": 0,
-        "locality_avg_sqft": 275,
-        "landmarks": [
-            {"name": "Karjat Railway Junction", "distance": "9.0 km", "time": "18 mins", "type": "Transit"},
-            {"name": "Navi Mumbai Intl Airport", "distance": "42 km", "time": "55 mins", "type": "Airport"},
-            {"name": "Mumbai–Pune Expressway (Khalapur)", "distance": "18 km", "time": "28 mins", "type": "Highway"},
-            {"name": "ND Studio & Ulhas River Belt", "distance": "6.5 km", "time": "14 mins", "type": "Landmark"},
-        ],
-        "locality_ratings": {
-            "overall": 4.5,
-            "reviews_count": 74,
-            "connectivity": 4.2,
-            "water_power": 4.6,
-            "safety": 4.6,
-            "growth": 4.6,
-            "pros": [
-                "90-minute weekend getaway from South Mumbai via Atal Setu (MTHL)",
-                "Class-1 freehold 7/12 with perennial water & mature orchard trees",
-                "High villa-stay / eco-retreat appreciation post Navi Mumbai airport",
-            ],
-            "cons": [
-                "Maharashtra agricultural land purchase requires farmer status",
-                "Bank plot loans typically unavailable for agricultural parcels",
-            ],
-        },
-        "price_trend": [
-            {"year": "2022", "rate": 175},
-            {"year": "2023", "rate": 198},
-            {"year": "2024", "rate": 225},
-            {"year": "2025", "rate": 250},
-            {"year": "2026", "rate": 275},
-        ],
-    },
-    "ecr-chennai-coastal-breeze-dtcp": {
-        "facing": "East",
-        "is_corner": 1,
-        "is_gated": 1,
-        "boundary_wall": 1,
-        "possession_status": "Ready for Construction",
-        "seller_type": "RERA Developer",
-        "bank_approved": 1,
-        "locality_avg_sqft": 3680,
-        "landmarks": [
-            {"name": "SIPCOT IT Park Siruseri", "distance": "5.8 km", "time": "10 mins", "type": "Work Hub"},
-            {"name": "East Coast Road (ECR)", "distance": "1.6 km", "time": "4 mins", "type": "Highway"},
-            {"name": "Chettinad Health City", "distance": "4.5 km", "time": "9 mins", "type": "Hospital"},
-            {"name": "Chennai Metro Ph-2 Siruseri", "distance": "6.1 km", "time": "12 mins", "type": "Transit"},
+            {"name": "Gaya International Airport", "distance": "3.2 km", "time": "7 mins", "type": "Airport"},
+            {"name": "IIM Bodh Gaya Campus", "distance": "5.4 km", "time": "11 mins", "type": "Education"},
+            {"name": "ANMMCH Medical College", "distance": "6.5 km", "time": "15 mins", "type": "Hospital"},
+            {"name": "Gaya Railway Junction", "distance": "9.2 km", "time": "20 mins", "type": "Transit"},
         ],
         "locality_ratings": {
             "overall": 4.6,
-            "reviews_count": 115,
-            "connectivity": 4.6,
-            "water_power": 4.7,
+            "reviews_count": 94,
+            "connectivity": 4.7,
+            "water_power": 4.5,
             "safety": 4.7,
-            "growth": 4.6,
+            "growth": 4.8,
             "pros": [
-                "Elevated non-flood terrain with sweet groundwater at 35 ft",
-                "Minutes from OMR IT corridor and ECR beach resorts",
-                "Clean DTCP approval with individual subdivision Patta readiness",
+                "Prime airport-belt residential zone close to IIM Bodh Gaya & OTA",
+                "Clean online Jamabandi Register-II with updated 2025–26 Lagan receipt",
+                "Bank loan approved by SBI & PNB for residential plot + construction",
             ],
             "cons": [
-                "OMR toll corridor experiences weekday evening congestion",
-                "CRZ setback rules apply closer to the coastline (this plot is clear)",
+                "Verify AAI height clearance if planning multi-storey commercial buildings",
+                "Public city bus frequency tapers after 9 PM",
             ],
         },
         "price_trend": [
-            {"year": "2022", "rate": 2650},
-            {"year": "2023", "rate": 2920},
-            {"year": "2024", "rate": 3180},
-            {"year": "2025", "rate": 3440},
-            {"year": "2026", "rate": 3680},
+            {"year": "2022", "rate": 860},
+            {"year": "2023", "rate": 970},
+            {"year": "2024", "rate": 1090},
+            {"year": "2025", "rate": 1210},
+            {"year": "2026", "rate": 1320},
         ],
     },
-    "sanand-auda-tp-commercial-plot": {
+    "chandauti-tekari-road-corner-plot": {
+        "facing": "North-East",
+        "is_corner": 1,
+        "is_gated": 1,
+        "boundary_wall": 1,
+        "possession_status": "Ready to Register",
+        "seller_type": "Direct Owner",
+        "bank_approved": 1,
+        "locality_avg_sqft": 1620,
+        "landmarks": [
+            {"name": "Gaya Junction Railway Station", "distance": "4.8 km", "time": "12 mins", "type": "Transit"},
+            {"name": "ANMMCH Hospital & College", "distance": "3.6 km", "time": "10 mins", "type": "Hospital"},
+            {"name": "Central University of South Bihar (CUSB)", "distance": "7.8 km", "time": "16 mins", "type": "Education"},
+            {"name": "Gaya Collectorate & Civil Court", "distance": "5.2 km", "time": "14 mins", "type": "Landmark"},
+        ],
+        "locality_ratings": {
+            "overall": 4.6,
+            "reviews_count": 106,
+            "connectivity": 4.7,
+            "water_power": 4.6,
+            "safety": 4.6,
+            "growth": 4.7,
+            "pros": [
+                "Established family neighborhood near CUSB, schools & Gaya Junction",
+                "North-East corner plot with 25 ft + 20 ft dual paved road frontage",
+                "Complete 30-year Kewala chain, LPC & Nil Encumbrance verified",
+            ],
+            "cons": [
+                "Peak morning traffic near Chandauti More towards station road",
+                "Limited availability of large 2+ Katha single-owner plots",
+            ],
+        },
+        "price_trend": [
+            {"year": "2022", "rate": 1120},
+            {"year": "2023", "rate": 1240},
+            {"year": "2024", "rate": 1370},
+            {"year": "2025", "rate": 1500},
+            {"year": "2026", "rate": 1620},
+        ],
+    },
+    "manpur-buniyadganj-gated-plots": {
+        "facing": "East",
+        "is_corner": 0,
+        "is_gated": 1,
+        "boundary_wall": 1,
+        "possession_status": "Ready for Construction",
+        "seller_type": "RERA Developer",
+        "bank_approved": 1,
+        "locality_avg_sqft": 1180,
+        "landmarks": [
+            {"name": "Falgu River Bridge (Manpur)", "distance": "2.6 km", "time": "7 mins", "type": "Transit"},
+            {"name": "Gaya–Nawada Four-Lane Highway", "distance": "1.5 km", "time": "4 mins", "type": "Highway"},
+            {"name": "Gaya Junction (East Entry)", "distance": "5.5 km", "time": "14 mins", "type": "Transit"},
+            {"name": "Manpur Textile & Patwa Toli Hub", "distance": "2.2 km", "time": "6 mins", "type": "Work Hub"},
+        ],
+        "locality_ratings": {
+            "overall": 4.4,
+            "reviews_count": 82,
+            "connectivity": 4.5,
+            "water_power": 4.4,
+            "safety": 4.5,
+            "growth": 4.6,
+            "pros": [
+                "Affordable entry ticket for first-time Gaya homebuilders",
+                "Rapid residential expansion along Gaya–Nawada Bypass corridor",
+                "Gated boundary with drainage, electric poles & clear Dakhil-Kharij",
+            ],
+            "cons": [
+                "Falgu bridge approaches get busy during festival & Pitru Paksha season",
+                "Best suited for end-use independent homes & mid-term appreciation",
+            ],
+        },
+        "price_trend": [
+            {"year": "2022", "rate": 790},
+            {"year": "2023", "rate": 880},
+            {"year": "2024", "rate": 980},
+            {"year": "2025", "rate": 1080},
+            {"year": "2026", "rate": 1180},
+        ],
+    },
+    "dobhi-nh19-commercial-logistics-land": {
         "facing": "North",
         "is_corner": 1,
         "is_gated": 0,
@@ -240,79 +199,39 @@ SEEDED_PLOT_ENRICHMENT: dict[str, dict[str, Any]] = {
         "possession_status": "Ready for Construction",
         "seller_type": "Direct Owner",
         "bank_approved": 1,
-        "locality_avg_sqft": 2650,
+        "locality_avg_sqft": 1060,
         "landmarks": [
-            {"name": "Sanand GIDC & Semiconductor Park", "distance": "4.5 km", "time": "8 mins", "type": "Work Hub"},
-            {"name": "Sardar Patel Ring Road", "distance": "11 km", "time": "16 mins", "type": "Highway"},
-            {"name": "SG Highway (Bopal Cross)", "distance": "14 km", "time": "20 mins", "type": "Landmark"},
-            {"name": "Ahmedabad Intl Airport", "distance": "31 km", "time": "42 mins", "type": "Airport"},
+            {"name": "NH-19 (Grand Trunk Road) Junction", "distance": "0.6 km", "time": "2 mins", "type": "Highway"},
+            {"name": "IMC Gaya (Amritsar–Kolkata Industrial Corridor)", "distance": "3.8 km", "time": "8 mins", "type": "Work Hub"},
+            {"name": "Amas–Darbhanga Expressway Node", "distance": "4.5 km", "time": "9 mins", "type": "Highway"},
+            {"name": "Bodh Gaya Town", "distance": "21 km", "time": "26 mins", "type": "Landmark"},
         ],
         "locality_ratings": {
-            "overall": 4.5,
-            "reviews_count": 82,
-            "connectivity": 4.7,
-            "water_power": 4.5,
+            "overall": 4.6,
+            "reviews_count": 76,
+            "connectivity": 4.9,
+            "water_power": 4.3,
             "safety": 4.5,
-            "growth": 4.8,
-            "pros": [
-                "Final AUDA TP Form-F plot — zero pending land-deduction risk",
-                "60 ft direct highway frontage near Micron/Tata semiconductor hub",
-                "High commercial rental yield for logistics & showrooms",
-            ],
-            "cons": [
-                "Heavy commercial vehicle movement during night hours",
-                "Higher ticket size tailored for investors & businesses",
-            ],
-        },
-        "price_trend": [
-            {"year": "2022", "rate": 1750},
-            {"year": "2023", "rate": 1980},
-            {"year": "2024", "rate": 2220},
-            {"year": "2025", "rate": 2440},
-            {"year": "2026", "rate": 2650},
-        ],
-    },
-    "yeida-sector-18-authority-plot-jewar": {
-        "facing": "North-East",
-        "is_corner": 0,
-        "is_gated": 1,
-        "boundary_wall": 0,
-        "possession_status": "Ready to Register",
-        "seller_type": "Authority Allotted",
-        "bank_approved": 1,
-        "locality_avg_sqft": 6950,
-        "landmarks": [
-            {"name": "Noida Intl Airport (Jewar)", "distance": "11 km", "time": "15 mins", "type": "Airport"},
-            {"name": "Yamuna Expressway", "distance": "1.8 km", "time": "4 mins", "type": "Highway"},
-            {"name": "Film City Sector 21", "distance": "5.2 km", "time": "9 mins", "type": "Landmark"},
-            {"name": "Buddh International Circuit", "distance": "9.0 km", "time": "12 mins", "type": "Landmark"},
-        ],
-        "locality_ratings": {
-            "overall": 4.7,
-            "reviews_count": 210,
-            "connectivity": 4.8,
-            "water_power": 4.4,
-            "safety": 4.6,
             "growth": 5.0,
             "pros": [
-                "100% YEIDA government-allotted master-planned residential sector",
-                "Strongest NCR capital appreciation corridor near Jewar Airport",
-                "Clear Transfer Memorandum (TM) & zero dues NDC verified",
+                "Directly positioned next to the Integrated Manufacturing Cluster (IMC) Gaya",
+                "60 ft highway-link frontage ideal for warehouse, showroom, or motel",
+                "100% Raiyati commercial-convertible land — outside NHAI acquisition strip",
             ],
             "cons": [
-                "Sector civic amenities & retail are ramping up through 2026–27",
-                "Authority construction timeline rules apply after lease execution",
+                "Heavy freight traffic on NH-19 corridor",
+                "Social retail & schools are focused towards Dobhi bazaar & Bodh Gaya",
             ],
         },
         "price_trend": [
-            {"year": "2022", "rate": 3600},
-            {"year": "2023", "rate": 4450},
-            {"year": "2024", "rate": 5300},
-            {"year": "2025", "rate": 6180},
-            {"year": "2026", "rate": 6950},
+            {"year": "2022", "rate": 610},
+            {"year": "2023", "rate": 720},
+            {"year": "2024", "rate": 830},
+            {"year": "2025", "rate": 950},
+            {"year": "2026", "rate": 1060},
         ],
     },
-    "doddaballapura-fertile-agri-farmland": {
+    "bodh-gaya-sujata-farmhouse-orchard": {
         "facing": "East",
         "is_corner": 0,
         "is_gated": 1,
@@ -320,36 +239,116 @@ SEEDED_PLOT_ENRICHMENT: dict[str, dict[str, Any]] = {
         "possession_status": "Ready to Register",
         "seller_type": "Direct Owner",
         "bank_approved": 0,
-        "locality_avg_sqft": 218,
+        "locality_avg_sqft": 410,
         "landmarks": [
-            {"name": "Nandi Hills Base", "distance": "12 km", "time": "20 mins", "type": "Landmark"},
-            {"name": "NH-44 Airport Highway", "distance": "14 km", "time": "22 mins", "type": "Highway"},
-            {"name": "Kempegowda Intl Airport", "distance": "24 km", "time": "32 mins", "type": "Airport"},
-            {"name": "Doddaballapura Town Hospital", "distance": "7.5 km", "time": "14 mins", "type": "Hospital"},
+            {"name": "Sujata Stupa (Bakrour)", "distance": "1.9 km", "time": "5 mins", "type": "Landmark"},
+            {"name": "Mahabodhi Temple Complex", "distance": "3.8 km", "time": "10 mins", "type": "Landmark"},
+            {"name": "Gaya International Airport", "distance": "8.4 km", "time": "16 mins", "type": "Airport"},
+            {"name": "Bodh Gaya Eco-Tourism Belt", "distance": "2.4 km", "time": "6 mins", "type": "Landmark"},
         ],
         "locality_ratings": {
             "overall": 4.5,
-            "reviews_count": 63,
+            "reviews_count": 64,
             "connectivity": 4.3,
-            "water_power": 4.7,
-            "safety": 4.6,
-            "growth": 4.5,
+            "water_power": 4.6,
+            "safety": 4.7,
+            "growth": 4.7,
             "pros": [
-                "Open to all Indian citizens after Karnataka Land Reforms amendment",
-                "Rich red loam soil with 2 borewells, drip irrigation & solar backup",
-                "Verified Bhoomi RTC, 11E sketch & complete Vamshavruksha family tree",
+                "Serene green parcel with mango/guava orchard & submersible borewell",
+                "Ideal for boutique meditation retreat, weekend farmhouse, or organic farm",
+                "Verified non-Gair Mazarua, non-Bhoodan Raiyati Khatiyan & fresh LPC",
             ],
             "cons": [
-                "Agricultural zoning limits permanent residential built-up footprint",
-                "Requires self-funding (standard home loans do not cover farmland)",
+                "Agricultural/farmhouse zoning requires self-funding (limited bank plot loans)",
+                "Verify ASI heritage buffer distance before permanent commercial construction",
             ],
         },
         "price_trend": [
-            {"year": "2022", "rate": 145},
-            {"year": "2023", "rate": 162},
-            {"year": "2024", "rate": 180},
-            {"year": "2025", "rate": 200},
-            {"year": "2026", "rate": 218},
+            {"year": "2022", "rate": 260},
+            {"year": "2023", "rate": 295},
+            {"year": "2024", "rate": 335},
+            {"year": "2025", "rate": 375},
+            {"year": "2026", "rate": 410},
+        ],
+    },
+    "patna-bihta-airport-corridor-plots": {
+        "facing": "East",
+        "is_corner": 1,
+        "is_gated": 1,
+        "boundary_wall": 1,
+        "possession_status": "Ready for Construction",
+        "seller_type": "RERA Developer",
+        "bank_approved": 1,
+        "locality_avg_sqft": 2480,
+        "landmarks": [
+            {"name": "IIT Patna Campus (Bihta)", "distance": "4.2 km", "time": "9 mins", "type": "Education"},
+            {"name": "Bihta Civil Airport Terminal", "distance": "5.1 km", "time": "11 mins", "type": "Airport"},
+            {"name": "Danapur–Bihta Elevated Corridor", "distance": "2.3 km", "time": "5 mins", "type": "Highway"},
+            {"name": "ESIC Medical College & Hospital", "distance": "4.8 km", "time": "10 mins", "type": "Hospital"},
+        ],
+        "locality_ratings": {
+            "overall": 4.7,
+            "reviews_count": 154,
+            "connectivity": 4.8,
+            "water_power": 4.5,
+            "safety": 4.7,
+            "growth": 4.9,
+            "pros": [
+                "Greater Patna's highest-appreciation corridor anchored by IIT & Bihta Airport",
+                "Bihar RERA registered gated township with concrete roads & drainage",
+                "Instant bank loan approval from major nationalized & private banks",
+            ],
+            "cons": [
+                "Danapur–Patna main approach sees peak traffic until elevated corridor fully opens",
+                "Premium rates compared to outer Gaya residential belts",
+            ],
+        },
+        "price_trend": [
+            {"year": "2022", "rate": 1650},
+            {"year": "2023", "rate": 1860},
+            {"year": "2024", "rate": 2080},
+            {"year": "2025", "rate": 2290},
+            {"year": "2026", "rate": 2480},
+        ],
+    },
+    "rajgir-nalanda-eco-villa-land": {
+        "facing": "North-East",
+        "is_corner": 0,
+        "is_gated": 1,
+        "boundary_wall": 1,
+        "possession_status": "Ready to Register",
+        "seller_type": "RERA Developer",
+        "bank_approved": 1,
+        "locality_avg_sqft": 1240,
+        "landmarks": [
+            {"name": "Nalanda International University", "distance": "3.6 km", "time": "8 mins", "type": "Education"},
+            {"name": "Rajgir Glass Bridge & Nature Safari", "distance": "6.2 km", "time": "14 mins", "type": "Landmark"},
+            {"name": "Rajgir International Sports Complex", "distance": "4.9 km", "time": "11 mins", "type": "Landmark"},
+            {"name": "Rajgir Railway Station", "distance": "4.1 km", "time": "10 mins", "type": "Transit"},
+        ],
+        "locality_ratings": {
+            "overall": 4.6,
+            "reviews_count": 79,
+            "connectivity": 4.5,
+            "water_power": 4.6,
+            "safety": 4.8,
+            "growth": 4.8,
+            "pros": [
+                "Fast-growing Bihar tourism, education & sports hub near Gaya–Rajgir belt",
+                "Clean Raiyati plot with scenic hills view & paved 25 ft access road",
+                "High homestay, resort & retirement villa potential",
+            ],
+            "cons": [
+                "Forest & hill-foot eco-zone parcels require careful boundary survey (Amin map)",
+                "Peak tourist weekends see heavier traffic near main bazaar",
+            ],
+        },
+        "price_trend": [
+            {"year": "2022", "rate": 810},
+            {"year": "2023", "rate": 910},
+            {"year": "2024", "rate": 1020},
+            {"year": "2025", "rate": 1130},
+            {"year": "2026", "rate": 1240},
         ],
     },
 }
@@ -428,8 +427,8 @@ class Database:
                     agent_id INTEGER NOT NULL,
                     is_featured INTEGER NOT NULL DEFAULT 0,
                     accent_theme TEXT NOT NULL DEFAULT 'emerald',
-                    latitude REAL NOT NULL DEFAULT 20.5937,
-                    longitude REAL NOT NULL DEFAULT 78.9629,
+                    latitude REAL NOT NULL DEFAULT 24.7914,
+                    longitude REAL NOT NULL DEFAULT 85.0002,
                     facing TEXT NOT NULL DEFAULT 'East',
                     is_corner INTEGER NOT NULL DEFAULT 0,
                     is_gated INTEGER NOT NULL DEFAULT 1,
@@ -561,8 +560,8 @@ class Database:
         """Safely upgrade existing local SQLite databases without losing data."""
         plot_cols = {row["name"] for row in conn.execute("PRAGMA table_info(land_plots)").fetchall()}
         migrations = [
-            ("latitude", "REAL NOT NULL DEFAULT 20.5937"),
-            ("longitude", "REAL NOT NULL DEFAULT 78.9629"),
+            ("latitude", "REAL NOT NULL DEFAULT 24.7914"),
+            ("longitude", "REAL NOT NULL DEFAULT 85.0002"),
             ("facing", "TEXT NOT NULL DEFAULT 'East'"),
             ("is_corner", "INTEGER NOT NULL DEFAULT 0"),
             ("is_gated", "INTEGER NOT NULL DEFAULT 1"),
@@ -730,17 +729,17 @@ class Database:
         password_hash: str,
         role: str = "buyer",
         agent_id: Optional[int] = None,
-        city: str = "Pune",
-        state: str = "Maharashtra",
+        city: str = "Gaya",
+        state: str = "Bihar",
     ) -> dict[str, Any]:
         now_iso = datetime.now(timezone.utc).isoformat(timespec="seconds")
         with self.connection() as conn:
             resolved_agent_id = agent_id
             if role == "agent" and resolved_agent_id is None:
-                # Create an associated agent directory profile for newly registered agents
+                # Create an associated advisor directory profile for newly registered advisors
                 slug_base = re.sub(r"[^a-z0-9]+", "-", name.lower()).strip("-")[:40] or "advisor"
                 suffix = datetime.now(timezone.utc).strftime("%H%M%S%f")[:8]
-                initials = "".join(part[0].upper() for part in name.split()[:2]) or "AG"
+                initials = "".join(part[0].upper() for part in name.split()[:2]) or "AD"
                 cur_a = conn.execute(
                     """
                     INSERT INTO agents (
@@ -753,18 +752,18 @@ class Database:
                     (
                         f"{slug_base}-{suffix}",
                         name.strip(),
-                        "Land Advisory Partner",
-                        state.strip() or "Maharashtra",
-                        city.strip() or "Pune",
-                        json.dumps(["Residential Plots", "Title Due-Diligence", "NA Verification"]),
-                        json.dumps(["English", "Hindi"]),
+                        "Bihar Land Advisory Partner",
+                        state.strip() or "Bihar",
+                        city.strip() or "Gaya",
+                        json.dumps(["Residential Plots", "Jamabandi & Khatiyan Audit", "Dakhil-Kharij Support"]),
+                        json.dumps(["Hindi", "Magahi", "English"]),
                         5,
                         18,
                         4.7,
-                        "RERA Partner Onboarding",
-                        phone.strip() or "+91 98000 00000",
+                        "Bihar RERA Partner Onboarding",
+                        phone.strip() or "+91 94310 00000",
                         email.strip().lower(),
-                        f"BhoomiMitra partner advisor helping land buyers across {city}, {state} with title checks and site visits.",
+                        f"BhoomiMitra partner advisor helping land buyers across {city}, {state} with Jamabandi checks, LPC verification, and site visits.",
                         initials,
                     ),
                 )
@@ -852,6 +851,7 @@ class Database:
     def list_agents(
         self,
         state: Optional[str] = None,
+        city: Optional[str] = None,
         specialty: Optional[str] = None,
         q: Optional[str] = None,
     ) -> list[dict[str, Any]]:
@@ -860,6 +860,9 @@ class Database:
         if state:
             sql += " AND LOWER(state) = LOWER(?)"
             params.append(state.strip())
+        if city:
+            sql += " AND LOWER(city) LIKE ?"
+            params.append(f"%{city.strip().lower()}%")
         if specialty:
             sql += " AND LOWER(specialties_json) LIKE ?"
             params.append(f"%{specialty.strip().lower()}%")
@@ -1007,12 +1010,12 @@ class Database:
         if not highlights:
             highlights = ["Verified Boundary Survey", "Direct Road Access"]
         legal_docs = [
-            "Ownership Record Verified (7/12 / Patta / RTC)",
-            "30-Year Encumbrance Certificate (EC)",
+            "Bihar Bhumi Jamabandi & Khatiyan Verified",
+            "30-Year Sub-Registrar Encumbrance Certificate (EC)",
             f"Approval: {data.get('rera_id', 'In Review')}",
-            "Physical Site Inspection Scheduled",
+            "Online Lagan & Physical Amin Survey Checked",
         ]
-        default_lat, default_lng = DEFAULT_STATE_COORDS.get(str(data["state"]), (20.5937, 78.9629))
+        default_lat, default_lng = DEFAULT_CITY_COORDS.get(str(data["city"]), (24.7914, 85.0002))
         lat = float(data["latitude"]) if data.get("latitude") is not None else default_lat
         lng = float(data["longitude"]) if data.get("longitude") is not None else default_lng
         default_trend = [
@@ -1335,6 +1338,11 @@ class Database:
             rows = conn.execute("SELECT DISTINCT state FROM land_plots ORDER BY state ASC").fetchall()
             return [str(r["state"]) for r in rows]
 
+    def list_distinct_cities(self) -> list[str]:
+        with self.connection() as conn:
+            rows = conn.execute("SELECT DISTINCT city FROM land_plots ORDER BY city ASC").fetchall()
+            return [str(r["city"]) for r in rows]
+
     def list_distinct_land_types(self) -> list[str]:
         with self.connection() as conn:
             rows = conn.execute("SELECT DISTINCT land_type FROM land_plots ORDER BY land_type ASC").fetchall()
@@ -1346,6 +1354,7 @@ class Database:
             agents = int(conn.execute("SELECT COUNT(*) FROM agents").fetchone()[0])
             consultations = int(conn.execute("SELECT COUNT(*) FROM consultations").fetchone()[0])
             states = int(conn.execute("SELECT COUNT(DISTINCT state) FROM land_plots").fetchone()[0])
+            cities = int(conn.execute("SELECT COUNT(DISTINCT city) FROM land_plots").fetchone()[0])
             docs = int(conn.execute("SELECT COUNT(*) FROM document_analyses").fetchone()[0])
             submissions = int(conn.execute("SELECT COUNT(*) FROM land_submissions").fetchone()[0])
         return {
@@ -1353,6 +1362,7 @@ class Database:
             "total_agents": agents,
             "total_consultations": consultations,
             "total_states": states,
+            "total_cities": cities,
             "total_doc_scans": docs,
             "total_submissions": submissions,
         }

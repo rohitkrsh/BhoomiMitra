@@ -13,7 +13,7 @@ from app.services.auth import (
     hash_password,
     verify_password,
 )
-from app.services.calculator import STATE_STAMP_DUTY
+BIHAR_CORRIDORS = ["Gaya", "Bodh Gaya", "Dobhi", "Patna", "Rajgir"]
 
 router = APIRouter(tags=["BhoomiMitra Auth & Buyer Dashboard"])
 
@@ -95,7 +95,7 @@ def register_page(request: Request, role: str = "buyer") -> HTMLResponse:
             "active_nav": "register",
             "current_user": None,
             "selected_role": selected_role,
-            "states": list(STATE_STAMP_DUTY.keys()),
+            "cities": BIHAR_CORRIDORS,
             "error": "",
         },
     )
@@ -109,11 +109,11 @@ def register_submit(
     phone: str = Form(default=""),
     password: str = Form(...),
     role: str = Form("buyer"),
-    city: str = Form(default="Pune"),
-    state: str = Form(default="Maharashtra"),
+    city: str = Form(default="Gaya"),
+    state: str = Form(default="Bihar"),
 ):
     database = request.app.state.db
-    clean_role = "agent" if role == "agent" else "buyer"
+    clean_role = "agent" if role in {"agent", "advisor"} else "buyer"
     clean_email = email.strip().lower()
 
     if len(password) < 6:
@@ -125,7 +125,7 @@ def register_submit(
                 "active_nav": "register",
                 "current_user": None,
                 "selected_role": clean_role,
-                "states": list(STATE_STAMP_DUTY.keys()),
+                "cities": BIHAR_CORRIDORS,
                 "error": "Password must be at least 6 characters long.",
             },
         )
@@ -139,7 +139,7 @@ def register_submit(
                 "active_nav": "register",
                 "current_user": None,
                 "selected_role": clean_role,
-                "states": list(STATE_STAMP_DUTY.keys()),
+                "cities": BIHAR_CORRIDORS,
                 "error": "An account with this email already exists. Please sign in.",
             },
         )
@@ -207,6 +207,7 @@ def buyer_dashboard(request: Request):
 @router.post("/partials/searches/save", response_class=HTMLResponse)
 def save_search_alert(
     request: Request,
+    city: str = Form(default=""),
     state: str = Form(default=""),
     land_type: str = Form(default=""),
     max_budget_lakhs: str = Form(default=""),
@@ -223,6 +224,7 @@ def save_search_alert(
     params = {
         k: v.strip()
         for k, v in {
+            "city": city,
             "state": state,
             "land_type": land_type,
             "max_budget_lakhs": max_budget_lakhs,
@@ -233,14 +235,15 @@ def save_search_alert(
         }.items()
         if v and v.strip()
     }
-    label_parts = [p for p in [state or "All India", land_type or "All Plots", f"≤ ₹{max_budget_lakhs}L" if max_budget_lakhs else "", facing and f"{facing}-facing", q] if p]
+    region_label = city or state or "Gaya & Bihar"
+    label_parts = [p for p in [region_label, land_type or "All Plots", f"≤ ₹{max_budget_lakhs}L" if max_budget_lakhs else "", facing and f"{facing}-facing", q] if p]
     label = " • ".join(label_parts)
     query_string = urlencode(params)
     request.app.state.db.create_saved_search(
         user_id=int(current_user["id"]),
         label=label,
         query_string=query_string,
-        state=state,
+        state=city or state or "Bihar",
         land_type=land_type,
         max_budget_lakhs=max_budget_lakhs,
     )

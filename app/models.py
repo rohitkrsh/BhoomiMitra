@@ -6,20 +6,20 @@ from pydantic import BaseModel, Field
 
 class LandPlotCreate(BaseModel):
     title: str = Field(..., min_length=4, max_length=140)
-    state: str = Field(..., min_length=2, max_length=60)
+    state: str = Field(default="Bihar", min_length=2, max_length=60)
     city: str = Field(..., min_length=2, max_length=60)
     locality: str = Field(..., min_length=2, max_length=100)
     land_type: str = Field(..., min_length=2, max_length=50)
     area_sqft: float = Field(..., gt=0)
     area_display: str = Field(..., min_length=2, max_length=60)
     price_inr: int = Field(..., gt=0)
-    rera_id: str = Field(default="Pending / Verification In Progress")
-    title_status: str = Field(default="Clear Title (30-Yr EC Checked)")
-    zoning: str = Field(default="Residential (R-Zone)")
-    road_width_ft: int = Field(default=30, ge=10)
+    rera_id: str = Field(default="Bihar RERA / Verification In Progress")
+    title_status: str = Field(default="Clear Raiyati Title • Online Jamabandi Checked")
+    zoning: str = Field(default="Residential (Gaya Planning Area)")
+    road_width_ft: int = Field(default=25, ge=10)
     water_source: str = Field(default="Borewell & Municipal Line")
-    electricity: str = Field(default="3-Phase Available")
-    highlights: str = Field(default="Clear access road, Surveyed boundary")
+    electricity: str = Field(default="SBPDCL 3-Phase Available")
+    highlights: str = Field(default="Clear road access, Amin surveyed boundary")
     description: str = Field(..., min_length=10, max_length=2000)
     agent_id: int = Field(..., ge=1)
     latitude: Optional[float] = Field(default=None, ge=-90, le=90)
@@ -30,8 +30,8 @@ class ConsultationCreate(BaseModel):
     buyer_name: str = Field(..., min_length=2, max_length=100)
     buyer_phone: str = Field(..., min_length=7, max_length=25)
     buyer_email: str = Field(default="", max_length=120)
-    preferred_city: str = Field(default="", max_length=80)
-    budget_range: str = Field(default="₹25L - ₹75L", max_length=60)
+    preferred_city: str = Field(default="Gaya", max_length=80)
+    budget_range: str = Field(default="₹20L - ₹50L", max_length=60)
     land_type: str = Field(default="Residential Plot", max_length=60)
     message: str = Field(default="", max_length=1500)
     agent_id: Optional[int] = None
@@ -52,7 +52,7 @@ class UnitConvertRequest(BaseModel):
     value: float = Field(..., gt=0)
     from_unit: str
     price_per_sqft: Optional[float] = Field(default=None, ge=0)
-    state: str = Field(default="Maharashtra")
+    state: str = Field(default="Gaya Municipal (Urban)")
 
 
 class DocumentTextAnalyzeRequest(BaseModel):
@@ -73,7 +73,7 @@ class LandSubmissionCreate(BaseModel):
     owner_email: str = Field(default="", max_length=120)
     seller_role: str = Field(default="Landowner", max_length=50)
     title: str = Field(..., min_length=4, max_length=140)
-    state: str = Field(..., min_length=2, max_length=60)
+    state: str = Field(default="Bihar", min_length=2, max_length=60)
     city: str = Field(..., min_length=2, max_length=60)
     locality: str = Field(..., min_length=2, max_length=100)
     land_type: str = Field(..., min_length=2, max_length=50)

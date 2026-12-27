@@ -1,38 +1,38 @@
 {% extends "base.html" %}
-{% block title %}Verified Human Land Agents — BhoomiMitra{% endblock %}
+{% block title %}Verified Gaya &amp; Bihar Land Advisors — BhoomiMitra{% endblock %}
 
 {% block content %}
 <section class="bg-white border-b border-slate-200">
   <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10">
-    <span class="text-xs font-bold uppercase tracking-wider text-emerald-700">Human Advisory Network</span>
-    <h1 class="text-3xl font-extrabold text-slate-900 mt-1">RERA-Verified Human Land Advisors</h1>
+    <span class="text-xs font-bold uppercase tracking-wider text-emerald-700">Human Land Advisory Network</span>
+    <h1 class="text-3xl font-extrabold text-slate-900 mt-1">Bihar RERA-Verified Human Land Advisors</h1>
     <p class="text-sm sm:text-base text-slate-600 mt-2 max-w-2xl">
-      Unlike generic brokers, BhoomiMitra advisors are land-title specialists trained on local revenue records, zoning plans, and fair-market pricing.
+      Unlike generic property brokers, BhoomiMitra Land Advisors are local Gaya &amp; Bihar title specialists trained on Bihar Bhumi Jamabandi, Khatiyan, Dakhil-Kharij, and fair market pricing.
     </p>
 
     <form
-      hx-get="/partials/agents"
+      hx-get="/partials/advisors"
       hx-target="#agents-grid"
       hx-trigger="change, keyup changed delay:300ms from:#agent-search"
       class="mt-6 grid grid-cols-1 sm:grid-cols-3 gap-3 bg-slate-50 p-4 rounded-2xl border border-slate-200"
     >
       <div class="sm:col-span-2">
-        <label for="agent-search" class="block text-xs font-bold text-slate-600 mb-1">Search Advisor by Name, City or Expertise</label>
+        <label for="agent-search" class="block text-xs font-bold text-slate-600 mb-1">Search Land Advisor by Name, Area or Expertise</label>
         <input
           id="agent-search"
           type="text"
           name="q"
           value="{{ search_query }}"
-          placeholder="e.g. Pune, Bengaluru, HMDA, Patta, NA..."
+          placeholder="e.g. Gaya, Bodh Gaya, Jamabandi, Dobhi, Patna, Rajgir..."
           class="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-600"
         />
       </div>
       <div>
-        <label class="block text-xs font-bold text-slate-600 mb-1">State</label>
-        <select name="state" class="w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-600">
-          <option value="">All States</option>
-          {% for s in states %}
-            <option value="{{ s }}" {% if selected_state == s %}selected{% endif %}>{{ s }}</option>
+        <label class="block text-xs font-bold text-slate-600 mb-1">Bihar Corridor / Area</label>
+        <select name="city" class="w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-600">
+          <option value="">All Gaya &amp; Bihar</option>
+          {% for c in cities %}
+            <option value="{{ c }}" {% if selected_city == c %}selected{% endif %}>{{ c }}</option>
           {% endfor %}
         </select>
       </div>
@@ -52,7 +52,7 @@
     <div class="mb-6">
       <span class="text-xs font-bold uppercase tracking-wider text-emerald-700">Zero-Pressure Buyer Desk</span>
       <h2 class="text-2xl font-extrabold text-slate-900 mt-1">Book a Free 1-on-1 Land Advisory Call</h2>
-      <p class="text-sm text-slate-600 mt-1">Tell us your target city, budget, and land goal. We'll assign the best local human agent to share vetted options or audit a plot you already shortlisted.</p>
+      <p class="text-sm text-slate-600 mt-1">Tell us your target Gaya or Bihar corridor, budget, and land goal. We'll match a local Land Advisor to share vetted plots or audit a parcel you found.</p>
     </div>
 
     <div id="general-booking-area">
@@ -64,7 +64,7 @@
       >
         <div>
           <label class="block text-xs font-bold text-slate-700 mb-1">Your Name *</label>
-          <input type="text" name="buyer_name" required placeholder="e.g. Priya Menon" class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-600" />
+          <input type="text" name="buyer_name" required placeholder="e.g. Vivek Kumar" class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-600" />
         </div>
         <div>
           <label class="block text-xs font-bold text-slate-700 mb-1">Phone / WhatsApp *</label>
@@ -84,21 +84,21 @@
           </select>
         </div>
         <div>
-          <label class="block text-xs font-bold text-slate-700 mb-1">Target City / Corridor</label>
-          <input type="text" name="preferred_city" placeholder="e.g. Pune West, North Bengaluru, Shadnagar" class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-600" />
+          <label class="block text-xs font-bold text-slate-700 mb-1">Target Gaya / Bihar Corridor</label>
+          <input type="text" name="preferred_city" placeholder="e.g. Domuhan Bodh Gaya, Cherki Road, Chandauti, Manpur, Dobhi" class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-600" />
         </div>
         <div>
           <label class="block text-xs font-bold text-slate-700 mb-1">Budget Range</label>
           <select name="budget_range" class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-emerald-600">
-            <option value="Under ₹40 Lakh">Under ₹40 Lakh</option>
-            <option value="₹40L - ₹75L" selected>₹40 Lakh – ₹75 Lakh</option>
-            <option value="₹75L - ₹1.5 Cr">₹75 Lakh – ₹1.5 Crore</option>
-            <option value="Above ₹1.5 Cr">Above ₹1.5 Crore</option>
+            <option value="Under ₹20 Lakh">Under ₹20 Lakh</option>
+            <option value="₹20L - ₹45L" selected>₹20 Lakh – ₹45 Lakh</option>
+            <option value="₹45L - ₹75L">₹45 Lakh – ₹75 Lakh</option>
+            <option value="Above ₹75L">Above ₹75 Lakh</option>
           </select>
         </div>
         <div class="sm:col-span-2">
-          <label class="block text-xs font-bold text-slate-700 mb-1">How can our advisor help?</label>
-          <textarea name="message" rows="3" placeholder="Describe whether you want help finding a clear-title plot, verifying a 7/12 or Patta, or planning a site visit..." class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-600"></textarea>
+          <label class="block text-xs font-bold text-slate-700 mb-1">How can our Land Advisor help?</label>
+          <textarea name="message" rows="3" placeholder="Describe whether you want help finding a Raiyati plot in Gaya/Bodh Gaya, verifying Jamabandi &amp; Khatiyan, or planning a site visit..." class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-600"></textarea>
         </div>
         <div class="sm:col-span-2">
           <button type="submit" class="w-full sm:w-auto px-6 py-3 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white font-bold text-sm shadow-sm transition">

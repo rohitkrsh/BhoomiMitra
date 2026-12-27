@@ -22,9 +22,10 @@ from app.services.doc_analyzer import analyze_land_document, extract_text_from_u
 
 router = APIRouter(tags=["BhoomiMitra Pages"])
 
+BIHAR_CORRIDORS = ["Gaya", "Bodh Gaya", "Dobhi", "Patna", "Rajgir"]
 FACING_OPTIONS = ["East", "North", "North-East", "West", "South"]
 POSSESSION_OPTIONS = ["Ready for Construction", "Ready to Register", "Immediate Possession"]
-SELLER_TYPE_OPTIONS = ["RERA Developer", "Direct Owner", "Authority Allotment"]
+SELLER_TYPE_OPTIONS = ["RERA Developer", "Direct Owner"]
 SORT_OPTIONS = [
     ("recommended", "Recommended"),
     ("price_asc", "Price: Low to High"),
@@ -33,6 +34,26 @@ SORT_OPTIONS = [
     ("score_desc", "Highest Trust Score"),
     ("area_desc", "Largest Plot Area"),
 ]
+
+
+def _ordered_corridors(database: Database) -> list[str]:
+    existing = database.list_distinct_cities()
+    priority = [c for c in BIHAR_CORRIDORS if c in existing]
+    rest = [c for c in existing if c not in priority]
+    return priority + rest
+
+
+def _stamp_zone_for_city(city: str) -> str:
+    c = city.strip().lower()
+    if "bodh" in c:
+        return "Bodh Gaya / Nagar Parishad"
+    if "dobhi" in c:
+        return "Gaya Rural (Gram Panchayat)"
+    if "patna" in c:
+        return "Patna Municipal (Urban)"
+    if "rajgir" in c or "nalanda" in c:
+        return "Rajgir / Nalanda"
+    return "Gaya Municipal (Urban)"
 
 
 def _get_db(request: Request) -> Database:
@@ -69,8 +90,8 @@ def _plots_to_map_json(plots: list[dict[str, Any]]) -> str:
             "area_display": p["area_display"],
             "price_formatted": format_inr(p["price_inr"]),
             "verified_score": p["verified_score"],
-            "lat": p.get("latitude", 20.5937),
-            "lng": p.get("longitude", 78.9629),
+            "lat": p.get("latitude", 24.7914),
+            "lng": p.get("longitude", 85.0002),
         }
         for p in plots
     ]
@@ -95,7 +116,7 @@ def home_page(request: Request) -> HTMLResponse:
             "stats": database.get_dashboard_stats(),
             "featured_plots": database.list_plots(featured_only=True)[:4],
             "top_agents": database.list_agents()[:3],
-            "states": database.list_distinct_states(),
+            "cities": _ordered_corridors(database),
             "land_types": database.list_distinct_land_types(),
         },
     )
@@ -104,6 +125,7 @@ def home_page(request: Request) -> HTMLResponse:
 @router.get("/plots", response_class=HTMLResponse)
 def plots_page(
     request: Request,
+    city: Optional[str] = None,
     state: Optional[str] = None,
     land_type: Optional[str] = None,
     max_budget_lakhs: Optional[str] = None,
@@ -121,6 +143,7 @@ def plots_page(
     database = _get_db(request)
     plots = _query_filtered_plots(
         database=database,
+        city=city,
         state=state,
         land_type=land_type,
         max_budget_lakhs=max_budget_lakhs,
@@ -142,13 +165,13 @@ def plots_page(
             "active_nav": "plots",
             "plots": plots,
             "plots_map_json": _plots_to_map_json(plots),
-            "states": database.list_distinct_states(),
+            "cities": _ordered_corridors(database),
             "land_types": database.list_distinct_land_types(),
             "facing_options": FACING_OPTIONS,
             "possession_options": POSSESSION_OPTIONS,
             "seller_type_options": SELLER_TYPE_OPTIONS,
             "sort_options": SORT_OPTIONS,
-            "selected_state": state or "",
+            "selected_city": city or "",
             "selected_land_type": land_type or "",
             "selected_budget": max_budget_lakhs or "",
             "selected_min_area": min_area_sqft or "",
@@ -169,6 +192,7 @@ def plots_page(
 @router.get("/partials/plots", response_class=HTMLResponse)
 def partial_plots(
     request: Request,
+    city: Optional[str] = None,
     state: Optional[str] = None,
     land_type: Optional[str] = None,
     max_budget_lakhs: Optional[str] = None,
@@ -186,6 +210,7 @@ def partial_plots(
     database = _get_db(request)
     plots = _query_filtered_plots(
         database=database,
+        city=city,
         state=state,
         land_type=land_type,
         max_budget_lakhs=max_budget_lakhs,
@@ -248,7 +273,7 @@ def plot_detail_page(request: Request, plot_id: int) -> HTMLResponse:
         value=float(plot["area_sqft"]),
         from_unit="sqft",
         price_per_sqft=float(plot["price_per_sqft"]),
-        state=str(plot["state"]),
+        state=_stamp_zone_for_city(str(plot["city"])),
     )
     emi_estimate = calculate_plot_emi(float(plot["price_inr"]))
     return _render(
@@ -276,7 +301,7 @@ def plot_printable_report(request: Request, plot_id: int) -> HTMLResponse:
         value=float(plot["area_sqft"]),
         from_unit="sqft",
         price_per_sqft=float(plot["price_per_sqft"]),
-        state=str(plot["state"]),
+        state=_stamp_zone_for_city(str(plot["city"])),
     )
     return _render(
         request,
@@ -289,37 +314,41 @@ def plot_printable_report(request: Request, plot_id: int) -> HTMLResponse:
     )
 
 
+@router.get("/advisors", response_class=HTMLResponse)
 @router.get("/agents", response_class=HTMLResponse)
 def agents_page(
     request: Request,
+    city: Optional[str] = None,
     state: Optional[str] = None,
     q: Optional[str] = None,
 ) -> HTMLResponse:
     database = _get_db(request)
-    agents = database.list_agents(state=state or None, q=q or None)
+    agents = database.list_agents(state=state or None, city=city or None, q=q or None)
     return _render(
         request,
         "agents.html",
         {
-            "active_nav": "agents",
+            "active_nav": "advisors",
             "agents": agents,
             "all_agents": database.list_agents(),
-            "states": database.list_distinct_states(),
-            "selected_state": state or "",
+            "cities": _ordered_corridors(database),
+            "selected_city": city or "",
             "search_query": q or "",
         },
     )
 
 
+@router.get("/partials/advisors", response_class=HTMLResponse)
 @router.get("/partials/agents", response_class=HTMLResponse)
 def partial_agents(
     request: Request,
+    city: Optional[str] = None,
     state: Optional[str] = None,
     q: Optional[str] = None,
 ) -> HTMLResponse:
     database = _get_db(request)
-    agents = database.list_agents(state=state or None, q=q or None)
-    return _render(request, "partials/agent_cards.html", {"agents": agents, "active_nav": "agents"})
+    agents = database.list_agents(state=state or None, city=city or None, q=q or None)
+    return _render(request, "partials/agent_cards.html", {"agents": agents, "active_nav": "advisors"})
 
 
 @router.get("/advisor", response_class=HTMLResponse)
@@ -333,14 +362,14 @@ def advisor_page(request: Request, prompt: Optional[str] = None) -> HTMLResponse
         "advisor.html",
         {
             "active_nav": "advisor",
-            "states": database.list_distinct_states(),
+            "cities": _ordered_corridors(database),
             "initial_reply": initial_reply,
             "suggested_prompts": [
-                "I want to buy a residential plot in Pune under ₹75 Lakh. What legal checks do I need?",
-                "How do I verify 7/12 Utara, 30-year EC, and Collector NA order before paying token money?",
-                "Compare buying agricultural land in Karnataka vs Maharashtra for a weekend farmhouse.",
-                "What are the stamp duty and registration costs for a ₹65 Lakh plot in Bengaluru?",
-                "Find HMDA approved plots near Hyderabad under ₹50 Lakh and tell me red flags to avoid.",
+                "I want to buy a residential plot in Gaya or Bodh Gaya under ₹50 Lakh. What legal checks do I need?",
+                "How do I verify Bihar Bhumi Jamabandi Register-II, Khatiyan, and avoid Gair Mazarua land?",
+                "Compare buying a plot near Gaya Airport / Cherki Road vs Domuhan Bodh Gaya Road.",
+                "What are the Bihar stamp duty & MVR costs for a 2 Katha plot in Gaya Municipal area?",
+                "Find commercial highway plots near Dobhi NH-19 or residential plots in Manpur under ₹45 Lakh.",
             ],
         },
     )
@@ -378,19 +407,19 @@ def documents_page(request: Request) -> HTMLResponse:
         limit=6,
     )
     sample_clean = (
-        "MAHARASHTRA 7/12 UTARA (SATBARA) & COLLECTOR NA ORDER SUMMARY\n"
-        "Village: Marunji, Taluka: Mulshi, District: Pune\n"
-        "Survey No: 142/2/B | Plot No: 18 | Area: 2,178 sq.ft (2 Guntha)\n"
-        "Occupancy Type: Bhogvatadar Class-1 (Freehold Clear Title)\n"
-        "Approval: PMRDA Sanctioned Layout & Final Collector NA Order; MahaRERA P52100051290\n"
-        "Encumbrance: 30-Year Form 16 Nil Encumbrance Certificate verified. Mojani Survey Map demarcated.\n"
-        "Consideration Value: ₹68,00,000"
+        "BIHAR BHUMI JAMABANDI REGISTER-II & KHATIYAN EXTRACT (GAYA DISTRICT)\n"
+        "District: Gaya | Anchal: Bodh Gaya | Mauza: Domuhan | Thana No: 358\n"
+        "Khata No: 114 | Khesra No: 842 | Jamabandi No: 412/2021 | Area: 2.5 Katha (7.81 Decimal / 3,403 sq.ft)\n"
+        "Tenure Type: Raiyati (Freehold Clear Title) — Lagan paid up to 2025-26, Dakhil-Kharij completed.\n"
+        "Approvals: Bihar RERA BRERAP00412-1/2024 & Nagar Parishad Bodh Gaya layout sanctioned.\n"
+        "Possession & EC: Circle Officer LPC issued; 30-Year Gaya Registry Nil Encumbrance Certificate & Amin Naksha demarcated.\n"
+        "Consideration Value: ₹48,00,000"
     )
     sample_risky = (
-        "DRAFT AGREEMENT TO SELL — INFORMAL GRAM PANCHAYAT LAYOUT\n"
-        "Survey No: 88/4 | Area: 1,500 sq.ft | Value: Rs. 24,00,000\n"
-        "Executed by General Power of Attorney (GPA holder) on behalf of ancestral property with undivided share and minor share pending legal heirs release.\n"
-        "Remarks on 7/12 Itar Hakka: Class-2 restricted tenure, active Bank Loan pending (equitable mortgage), and civil suit litigation / court stay noted near lake FTL buffer."
+        "UNREGISTERED AGREEMENT TO SELL (BAYANA) — GAYA OUTER CARVING\n"
+        "Khata No: 42 | Khesra No: 190 | Area: 1.5 Katha | Value: Rs. 14,50,000\n"
+        "Executed by General Power of Attorney (GPA holder) on undivided share of ancestral property with Pattidar legal heirs pending.\n"
+        "Remarks: Jamabandi missing / Parimarjan pending in seller's name; Khatiyan notes Gair Mazarua Khas & active Bank Loan pending (equitable mortgage) plus civil title suit litigation near Falgu bed floodplain."
     )
     return _render(
         request,
@@ -453,20 +482,20 @@ async def partial_analyze_document(
 def guides_page(request: Request) -> HTMLResponse:
     database = _get_db(request)
     default_conversion = convert_land_area(
-        value=2.0,
-        from_unit="guntha",
-        price_per_sqft=3100.0,
-        state="Maharashtra",
+        value=1.5,
+        from_unit="katha",
+        price_per_sqft=1350.0,
+        state="Gaya Municipal (Urban)",
     )
-    default_emi = calculate_plot_emi(6_800_000.0)
+    default_emi = calculate_plot_emi(3_500_000.0)
     checklist_items = [
-        {"id": "ror", "title": "Verify Record of Rights (7/12 Utara / RTC Pahani / Patta / Khatauni)", "detail": "Confirm current owner's name, exact survey extent, and zero pending court/bank remarks."},
-        {"id": "ec30", "title": "Pull 30-Year Encumbrance Certificate (EC)", "detail": "Verify nil active mortgage, lien, or double registration from the Sub-Registrar office."},
-        {"id": "mother_deed", "title": "Trace 30-Year Unbroken Mother Deed Chain", "detail": "Verify every prior Sale Deed, Partition Deed, Gift Deed, and legal-heir release deed."},
-        {"id": "na_zoning", "title": "Confirm Master Plan Zoning & NA / DC / NALA Conversion", "detail": "Ensure residential/commercial construction is legally permitted and outside green-belt/FTL buffers."},
-        {"id": "rera_layout", "title": "Check RERA & Local Town Planning Approval (PMRDA/BMRDA/HMDA/DTCP)", "detail": "Verify sanctioned layout map, open-space gift deed, and RERA registration number."},
-        {"id": "survey_road", "title": "Physical Boundary Survey (Mojani / 11E / FMB) & Road Access", "detail": "Match physical plot dimensions to government sketch and confirm legal public road access."},
-        {"id": "tax_notice", "title": "Latest Tax Receipts & Advocate Public Notice", "detail": "Obtain property/land tax paid receipts and publish a 15-day advocate notice before final registry."},
+        {"id": "jamabandi", "title": "Verify Online Jamabandi Register-II & Lagan Receipt (Bihar Bhumi)", "detail": "Confirm active Jamabandi in seller's name with matching Mauza, Thana, Khata & Khesra numbers."},
+        {"id": "khatiyan", "title": "Check CS/RS Khatiyan & Rule Out Gair Mazarua / Bhoodan Land", "detail": "Ensure pure Raiyati private tenure and check Bihar Rok Suchi (prohibited Khesra list)."},
+        {"id": "ec30", "title": "Pull 30-Year Gaya / District Sub-Registrar EC (Search Report)", "detail": "Verify nil active bank mortgage, lien, or double Kewala registration for the past 30 years."},
+        {"id": "lpc", "title": "Obtain Fresh Circle Officer LPC & Unbroken Kewala Chain", "detail": "Verify Land Possession Certificate (LPC) and all prior Sale Deeds & Pattidar family consents."},
+        {"id": "rera_zoning", "title": "Check Bihar RERA & Buffer Clearances (ASI / NHAI / Forest)", "detail": "Verify rera.bihar.gov.in for plotted townships and confirm outside Bodh Gaya ASI or NH-19 acquisition buffers."},
+        {"id": "amin_road", "title": "Physical Amin Boundary Survey (Mauza Naksha) & Road Access", "detail": "Match physical plot dimensions in Decimal/Sq.Ft to revenue map and verify legal public road access."},
+        {"id": "dakhil_kharij", "title": "Execute Registered Kewala & File Online Dakhil-Kharij (Mutation)", "detail": "Pay stamp duty on Bihar MVR, complete registry, and apply immediately for mutation in your name."},
     ]
     return _render(
         request,
@@ -507,13 +536,13 @@ def post_land_page(request: Request, submitted: Optional[str] = None) -> HTMLRes
         "post_land.html",
         {
             "active_nav": "post_land",
-            "states": list(STATE_STAMP_DUTY.keys()),
+            "cities": BIHAR_CORRIDORS,
             "land_types": [
-                "NA Approved Plot",
                 "Residential Plot",
-                "Agricultural Land",
-                "Farmhouse Land",
+                "NA Approved Plot",
                 "Commercial Land",
+                "Farmhouse Land",
+                "Agricultural Land",
             ],
             "facing_options": FACING_OPTIONS,
             "submitted_id": submitted,
@@ -529,7 +558,7 @@ def post_land_submit(
     owner_email: str = Form(default=""),
     seller_role: str = Form(default="Landowner"),
     title: str = Form(...),
-    state: str = Form(...),
+    state: str = Form(default="Bihar"),
     city: str = Form(...),
     locality: str = Form(...),
     land_type: str = Form(...),
@@ -570,9 +599,9 @@ def post_land_submit(
 def partial_convert_units(
     request: Request,
     value: float = Form(...),
-    from_unit: str = Form("sqft"),
+    from_unit: str = Form("katha"),
     price_per_sqft: str = Form(default=""),
-    state: str = Form("Maharashtra"),
+    state: str = Form("Gaya Municipal (Urban)"),
 ) -> HTMLResponse:
     parsed_price = None
     if price_per_sqft and price_per_sqft.strip():
@@ -648,13 +677,13 @@ def agent_portal_page(request: Request, created: Optional[str] = None, scope: st
             "consultations": database.list_consultations(agent_id=filter_agent_id),
             "submissions": database.list_land_submissions(),
             "agents": database.list_agents(),
-            "states": list(STATE_STAMP_DUTY.keys()),
+            "cities": BIHAR_CORRIDORS,
             "land_types": [
-                "NA Approved Plot",
                 "Residential Plot",
-                "Agricultural Land",
-                "Farmhouse Land",
+                "NA Approved Plot",
                 "Commercial Land",
+                "Farmhouse Land",
+                "Agricultural Land",
             ],
             "created_banner": created == "plot",
         },
@@ -669,7 +698,7 @@ def partial_update_consultation_status(
 ) -> HTMLResponse:
     current_user = get_current_user(request)
     if not current_user or current_user["role"] != "agent":
-        raise HTTPException(status_code=403, detail="Agent login required to update lead status")
+        raise HTTPException(status_code=403, detail="Land Advisor login required to update lead status")
     database = _get_db(request)
     if status not in {"New", "Scheduled", "In Progress", "Completed"}:
         raise HTTPException(status_code=400, detail="Invalid status")
@@ -683,20 +712,20 @@ def partial_update_consultation_status(
 def portal_create_plot(
     request: Request,
     title: str = Form(...),
-    state: str = Form(...),
+    state: str = Form(default="Bihar"),
     city: str = Form(...),
     locality: str = Form(...),
     land_type: str = Form(...),
     area_sqft: float = Form(...),
     area_display: str = Form(...),
     price_inr: int = Form(...),
-    rera_id: str = Form(default="Verification In Progress"),
-    title_status: str = Form(default="Clear Title • 30-Yr EC Checked"),
-    zoning: str = Form(default="Residential (R-Zone)"),
-    road_width_ft: int = Form(default=30),
+    rera_id: str = Form(default="Bihar RERA / Verification In Progress"),
+    title_status: str = Form(default="Clear Raiyati Title • Online Jamabandi Checked"),
+    zoning: str = Form(default="Residential (Gaya Planning Area)"),
+    road_width_ft: int = Form(default=25),
     water_source: str = Form(default="Borewell & Municipal Line"),
-    electricity: str = Form(default="3-Phase Available"),
-    highlights: str = Form(default="Clear road access, Survey demarcated"),
+    electricity: str = Form(default="SBPDCL 3-Phase Available"),
+    highlights: str = Form(default="Clear road access, Amin surveyed boundary"),
     description: str = Form(...),
     agent_id: int = Form(...),
     latitude: str = Form(default=""),
@@ -759,6 +788,7 @@ def _parse_flag(val: Optional[str]) -> bool:
 
 def _query_filtered_plots(
     database: Database,
+    city: Optional[str] = None,
     state: Optional[str] = None,
     land_type: Optional[str] = None,
     max_budget_lakhs: Optional[str] = None,
@@ -774,6 +804,7 @@ def _query_filtered_plots(
     q: Optional[str] = None,
 ) -> list[dict[str, Any]]:
     return database.list_plots(
+        city=city or None,
         state=state or None,
         land_type=land_type or None,
         max_price_inr=_parse_lakhs(max_budget_lakhs),

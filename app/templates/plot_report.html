@@ -25,7 +25,7 @@
 
     <div class="flex items-start justify-between gap-4 border-b-2 border-[#005ca8] pb-5">
       <div>
-        <div class="text-xs font-extrabold uppercase tracking-wider text-[#005ca8]">BhoomiMitra India Land Advisory</div>
+        <div class="text-xs font-extrabold uppercase tracking-wider text-[#005ca8]">BhoomiMitra Gaya &amp; Bihar Land Advisory</div>
         <h1 class="text-2xl font-extrabold text-[#091e42] mt-1">Land Legal Due-Diligence Dossier</h1>
         <p class="text-xs text-slate-500 mt-1">Plot ID #BM-{{ plot.id }} • {{ plot.locality }}, {{ plot.city }}, {{ plot.state }}</p>
       </div>
@@ -72,7 +72,7 @@
     {% if duty_estimate.cost_breakdown %}
     {% set cb = duty_estimate.cost_breakdown %}
     <div class="mt-6">
-      <h3 class="text-xs font-extrabold uppercase tracking-wider text-slate-600 mb-2">Estimated Stamp Duty &amp; Closing Cost ({{ plot.state }})</h3>
+      <h3 class="text-xs font-extrabold uppercase tracking-wider text-slate-600 mb-2">Estimated Bihar Stamp Duty &amp; Closing Cost ({{ cb.state }})</h3>
       <table class="w-full text-xs border border-slate-200">
         <tbody>
           <tr class="border-b border-slate-200"><td class="p-2.5 font-semibold">Base Land Value</td><td class="p-2.5 text-right font-bold">{{ cb.base_price_formatted }}</td></tr>
@@ -88,7 +88,7 @@
     {% if agent %}
     <div class="mt-6 pt-5 border-t border-slate-200 flex items-center justify-between text-xs">
       <div>
-        <div class="font-extrabold text-[#091e42]">Assigned RERA Human Advisor: {{ agent.name }}</div>
+        <div class="font-extrabold text-[#091e42]">Assigned Bihar RERA Land Advisor: {{ agent.name }}</div>
         <div class="text-slate-500">{{ agent.title }} • {{ agent.rera_reg }}</div>
       </div>
       <div class="text-right font-semibold text-slate-700">
