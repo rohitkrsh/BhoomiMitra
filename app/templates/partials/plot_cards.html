@@ -1,10 +1,10 @@
 {% if plots %}
   <div class="grid grid-cols-1 md:grid-cols-2 gap-6 animate-fade-in">
     {% for plot in plots %}
-      <article class="bg-white rounded-3xl border border-slate-200/90 shadow-sm hover:shadow-md hover:border-emerald-300 transition overflow-hidden flex flex-col justify-between">
+      <article class="bg-white rounded-2xl border border-slate-200 shadow-sm hover:shadow-md hover:border-emerald-400 transition overflow-hidden flex flex-col justify-between">
         <div>
-          <!-- Top Accent Header Strip -->
-          <div class="px-5 py-4 border-b border-slate-100 bg-gradient-to-r {% if plot.accent_theme == 'amber' %}from-amber-50 to-orange-50/40{% elif plot.accent_theme == 'sky' %}from-sky-50 to-cyan-50/40{% elif plot.accent_theme == 'indigo' %}from-indigo-50 to-slate-50{% else %}from-emerald-50 to-teal-50/40{% endif %} flex items-center justify-between gap-2">
+          <!-- Top Accent Header Strip (99acres crisp light-blue/neutral header) -->
+          <div class="px-5 py-3.5 border-b border-slate-200/80 bg-slate-50/90 flex items-center justify-between gap-2">
             <div class="flex items-center gap-2 flex-wrap">
               <span class="text-[11px] font-bold px-2.5 py-1 rounded-full bg-white text-slate-800 border border-slate-200/80">{{ plot.land_type }}</span>
               <span class="text-[11px] font-bold text-slate-600">{{ plot.city }}, {{ plot.state }}</span>

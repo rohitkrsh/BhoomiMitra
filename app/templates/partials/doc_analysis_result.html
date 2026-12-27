@@ -73,7 +73,7 @@
         <h4 class="text-xs font-extrabold uppercase tracking-wider text-olive-800 mb-2.5">Positive Title &amp; Approval Signals ({{ report.green_signals | length }})</h4>
         <div class="space-y-2">
           {% for gs in report.green_signals %}
-            <div class="bg-[#fffdf9] rounded-xl p-3 border border-olive-200 text-xs">
+            <div class="bg-white rounded-xl p-3 border border-olive-200 text-xs">
               <strong class="text-olive-900">✓ {{ gs.title }}</strong>
               <p class="text-slate-600 mt-0.5">{{ gs.note }}</p>
             </div>

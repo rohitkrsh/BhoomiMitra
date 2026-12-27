@@ -278,18 +278,18 @@
 
       const markerIcon = L.divIcon({
         className: 'bm-price-pin',
-        html: `<div style="background:#9a3412;color:#fffdf9;font-weight:800;font-size:11px;padding:4px 9px;border-radius:999px;border:2px solid #fffdf9;box-shadow:0 3px 10px rgba(28,25,23,0.28);white-space:nowrap;">${p.price_formatted}</div>`,
+        html: `<div style="background:#005ca8;color:#ffffff;font-weight:800;font-size:11px;padding:4px 9px;border-radius:999px;border:2px solid #ffffff;box-shadow:0 3px 10px rgba(9,30,66,0.28);white-space:nowrap;">${p.price_formatted}</div>`,
         iconSize: [88, 26],
         iconAnchor: [44, 13]
       });
 
       const popupHtml = `
         <div style="min-width:210px;font-family:Plus Jakarta Sans,sans-serif;">
-          <div style="font-size:10px;font-weight:700;color:#3f6212;text-transform:uppercase;">${p.land_type} • Score ${p.verified_score}/100</div>
-          <div style="font-size:13px;font-weight:800;color:#1c1917;margin:3px 0;">${p.title}</div>
-          <div style="font-size:11px;color:#575047;">${p.locality}, ${p.city}</div>
-          <div style="font-size:12px;font-weight:800;color:#9a3412;margin-top:6px;">${p.price_formatted} • ${p.area_display}</div>
-          <a href="/plots/${p.id}" style="display:inline-block;margin-top:8px;padding:5px 10px;background:#1c1917;color:#fff;font-size:11px;font-weight:700;border-radius:8px;text-decoration:none;">Inspect Legal Docket →</a>
+          <div style="font-size:10px;font-weight:700;color:#15803d;text-transform:uppercase;">${p.land_type} • Score ${p.verified_score}/100</div>
+          <div style="font-size:13px;font-weight:800;color:#091e42;margin:3px 0;">${p.title}</div>
+          <div style="font-size:11px;color:#42526e;">${p.locality}, ${p.city}</div>
+          <div style="font-size:12px;font-weight:800;color:#005ca8;margin-top:6px;">${p.price_formatted} • ${p.area_display}</div>
+          <a href="/plots/${p.id}" style="display:inline-block;margin-top:8px;padding:5px 10px;background:#005ca8;color:#fff;font-size:11px;font-weight:700;border-radius:8px;text-decoration:none;">Inspect Legal Docket →</a>
         </div>
       `;
       L.marker([p.lat, p.lng], { icon: markerIcon }).bindPopup(popupHtml).addTo(bmMarkersLayer);

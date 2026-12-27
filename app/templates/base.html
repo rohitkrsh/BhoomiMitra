@@ -6,57 +6,58 @@
   <title>{% block title %}BhoomiMitra — Buy the Right Land with Confidence{% endblock %}</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700;9..144,800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet" />
   <script src="https://cdn.tailwindcss.com"></script>
   <script>
     tailwind.config = {
       theme: {
         extend: {
           colors: {
-            // Remap emerald scale to Warm Terracotta & Burnt Sienna for seamless, cohesive heritage palette
+            // 99acres-inspired Trust Blue primary brand scale
             emerald: {
-              50:  '#fdf4ef',
-              100: '#fae5d8',
-              200: '#f4c7ad',
-              300: '#eba078',
-              400: '#df7241',
-              500: '#cc5224',
-              600: '#b44318',
-              700: '#9a3412',
-              800: '#7c2d12',
-              900: '#5c210e',
-              950: '#3b1307',
+              50:  '#eff6ff',
+              100: '#dbeafe',
+              200: '#bfdbfe',
+              300: '#93c5fd',
+              400: '#3b82f6',
+              500: '#0078db',
+              600: '#006ac2',
+              700: '#005ca8',
+              800: '#004785',
+              900: '#091e42',
+              950: '#051229',
             },
-            // Remap teal scale to Warm Sandstone Gold / Amber-Bronze accents
+            // Clean Sky-Blue accent for gradients & secondary highlights
             teal: {
-              50:  '#fcf7ee',
-              100: '#f7ebd4',
-              600: '#b45309',
-              700: '#92400e',
-              800: '#78350f',
-              900: '#451a03',
+              50:  '#f0f9ff',
+              100: '#e0f2fe',
+              600: '#0284c7',
+              700: '#0369a1',
+              800: '#075985',
+              900: '#0c4a6e',
             },
-            // Warm neutral ink & sandstone grays
+            // Crisp 99acres cool-white & deep-navy neutral scale
             slate: {
-              50:  '#faf6f0',
-              100: '#f3ece1',
-              200: '#e7dfd3',
-              300: '#d6c9b8',
-              400: '#a89b8c',
-              500: '#786f64',
-              600: '#575047',
-              700: '#443e37',
-              800: '#292524',
-              900: '#1c1917',
-              950: '#0f0d0c',
+              50:  '#f4f5f7',
+              100: '#ebecf0',
+              200: '#dfe1e6',
+              300: '#c1c7d0',
+              400: '#8993a4',
+              500: '#6b778c',
+              600: '#42526e',
+              700: '#253858',
+              800: '#172b4d',
+              900: '#091e42',
+              950: '#051229',
             },
+            // Verified RERA / Title & "FREE" badge green
             olive: {
-              50:  '#f4f7ee',
-              100: '#e5edd6',
-              200: '#cadcb0',
-              700: '#3f6212',
-              800: '#365314',
-              900: '#273c10',
+              50:  '#ecfdf5',
+              100: '#d1fae5',
+              200: '#a7f3d0',
+              700: '#15803d',
+              800: '#166534',
+              900: '#14532d',
             }
           }
         }
@@ -68,39 +69,38 @@
   {% block head_extra %}{% endblock %}
 </head>
 <body class="min-h-screen flex flex-col antialiased text-slate-900">
-  <!-- Navigation -->
-  <header class="sticky top-0 z-40 bg-[#fffdf9]/95 backdrop-blur-md border-b border-slate-200">
+  <!-- Navigation (99acres-inspired crisp white bar) -->
+  <header class="sticky top-0 z-40 bg-white border-b border-slate-200 shadow-[0_1px_3px_rgba(9,30,66,0.05)]">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
       <div class="flex items-center justify-between h-16 gap-3">
         <a href="/" class="flex items-center gap-2.5 group shrink-0">
-          <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-emerald-700 to-teal-700 text-white flex items-center justify-center shadow-sm group-hover:scale-105 transition">
-            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <div class="w-9 h-9 rounded-lg bg-emerald-700 text-white flex items-center justify-center shadow-sm group-hover:bg-emerald-800 transition">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
               <path stroke-linecap="round" stroke-linejoin="round" d="M3 20h18M5 20V9l7-5 7 5v11M9 20v-6h6v6" />
             </svg>
           </div>
           <div>
-            <span class="font-serif-display font-bold text-xl tracking-tight text-slate-900 block leading-none">Bhoomi<span class="text-emerald-700">Mitra</span></span>
-            <span class="text-[10px] font-semibold uppercase tracking-widest text-slate-500">India Land Advisory</span>
+            <span class="font-display font-extrabold text-xl tracking-tight text-slate-900 block leading-none">Bhoomi<span class="text-emerald-600">Mitra</span></span>
+            <span class="text-[10px] font-bold uppercase tracking-wider text-slate-500">Verified Plots &amp; Land</span>
           </div>
         </a>
 
         <nav class="hidden lg:flex items-center gap-1 text-sm font-semibold">
-          <a href="/" class="px-3 py-2 rounded-lg transition {% if active_nav == 'home' %}bg-emerald-50 text-emerald-800{% else %}text-slate-600 hover:text-slate-900 hover:bg-slate-100{% endif %}">Home</a>
-          <a href="/plots" class="px-3 py-2 rounded-lg transition {% if active_nav == 'plots' %}bg-emerald-50 text-emerald-800{% else %}text-slate-600 hover:text-slate-900 hover:bg-slate-100{% endif %}">Plots &amp; Map</a>
-          <a href="/compare" class="px-3 py-2 rounded-lg transition {% if active_nav == 'compare' %}bg-emerald-50 text-emerald-800{% else %}text-slate-600 hover:text-slate-900 hover:bg-slate-100{% endif %}">Compare</a>
-          <a href="/agents" class="px-3 py-2 rounded-lg transition {% if active_nav == 'agents' %}bg-emerald-50 text-emerald-800{% else %}text-slate-600 hover:text-slate-900 hover:bg-slate-100{% endif %}">Agents</a>
-          <a href="/advisor" class="px-3 py-2 rounded-lg transition flex items-center gap-1.5 {% if active_nav == 'advisor' %}bg-emerald-50 text-emerald-800{% else %}text-slate-600 hover:text-slate-900 hover:bg-slate-100{% endif %}">
-            <span class="w-2 h-2 rounded-full bg-emerald-600"></span>
+          <a href="/plots" class="px-3 py-2 rounded-lg transition {% if active_nav == 'plots' %}bg-emerald-50 text-emerald-700{% else %}text-slate-700 hover:text-emerald-700 hover:bg-slate-50{% endif %}">Buy Plots</a>
+          <a href="/compare" class="px-3 py-2 rounded-lg transition {% if active_nav == 'compare' %}bg-emerald-50 text-emerald-700{% else %}text-slate-700 hover:text-emerald-700 hover:bg-slate-50{% endif %}">Compare</a>
+          <a href="/agents" class="px-3 py-2 rounded-lg transition {% if active_nav == 'agents' %}bg-emerald-50 text-emerald-700{% else %}text-slate-700 hover:text-emerald-700 hover:bg-slate-50{% endif %}">Agents</a>
+          <a href="/advisor" class="px-3 py-2 rounded-lg transition flex items-center gap-1.5 {% if active_nav == 'advisor' %}bg-emerald-50 text-emerald-700{% else %}text-slate-700 hover:text-emerald-700 hover:bg-slate-50{% endif %}">
+            <span class="w-2 h-2 rounded-full bg-emerald-500"></span>
             AI Advisor
           </a>
-          <a href="/documents" class="px-3 py-2 rounded-lg transition {% if active_nav == 'documents' %}bg-emerald-50 text-emerald-800{% else %}text-slate-600 hover:text-slate-900 hover:bg-slate-100{% endif %}">PDF Scan</a>
-          <a href="/guides" class="px-3 py-2 rounded-lg transition {% if active_nav == 'guides' %}bg-emerald-50 text-emerald-800{% else %}text-slate-600 hover:text-slate-900 hover:bg-slate-100{% endif %}">Tools</a>
+          <a href="/documents" class="px-3 py-2 rounded-lg transition {% if active_nav == 'documents' %}bg-emerald-50 text-emerald-700{% else %}text-slate-700 hover:text-emerald-700 hover:bg-slate-50{% endif %}">PDF Scan</a>
+          <a href="/guides" class="px-3 py-2 rounded-lg transition {% if active_nav == 'guides' %}bg-emerald-50 text-emerald-700{% else %}text-slate-700 hover:text-emerald-700 hover:bg-slate-50{% endif %}">Tools &amp; Guides</a>
         </nav>
 
         <div class="flex items-center gap-2">
-          <a href="/post-land" class="hidden sm:inline-flex items-center gap-1.5 text-xs font-bold px-3 py-2 rounded-lg border transition {% if active_nav == 'post_land' %}border-olive-700 bg-olive-50 text-olive-900{% else %}border-slate-200 bg-slate-50 text-slate-800 hover:border-emerald-300 hover:bg-emerald-50{% endif %}">
+          <a href="/post-land" class="hidden sm:inline-flex items-center gap-1.5 text-xs font-bold px-3.5 py-2 rounded-lg border transition {% if active_nav == 'post_land' %}border-emerald-700 bg-emerald-50 text-emerald-800{% else %}border-slate-300 bg-white text-slate-900 hover:border-emerald-600 hover:bg-emerald-50/50{% endif %}">
             Post Land
-            <span class="text-[9px] font-extrabold uppercase px-1.5 py-0.5 rounded bg-olive-700 text-white">Free</span>
+            <span class="text-[9px] font-extrabold uppercase px-1.5 py-0.5 rounded bg-olive-700 text-white tracking-wide">Free</span>
           </a>
           {% if current_user %}
             {% if current_user.role == 'agent' %}
@@ -160,8 +160,8 @@
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 grid grid-cols-1 md:grid-cols-4 gap-8">
       <div class="md:col-span-2">
         <div class="flex items-center gap-2.5 mb-3">
-          <div class="w-8 h-8 rounded-lg bg-emerald-700 text-white flex items-center justify-center font-serif-display font-bold">B</div>
-          <span class="font-serif-display font-bold text-white text-xl">BhoomiMitra</span>
+          <div class="w-8 h-8 rounded-lg bg-emerald-600 text-white flex items-center justify-center font-display font-extrabold">B</div>
+          <span class="font-display font-extrabold text-white text-xl">BhoomiMitra</span>
         </div>
         <p class="text-sm text-slate-400 max-w-md leading-relaxed">
           India's buyer-first land advisory platform. Combining RERA-registered human land specialists, interactive map discovery, PDF legal document scanning, and AI due-diligence.

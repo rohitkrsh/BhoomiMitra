@@ -121,7 +121,7 @@
             <p class="text-xs font-semibold text-olive-800 mb-3">{{ plot.title_status }}</p>
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
               {% for doc in plot.legal_docs_verified %}
-                <div class="bg-[#fffdf9] rounded-xl p-3 border border-olive-200 flex items-start gap-2 text-xs sm:text-sm text-slate-800">
+                <div class="bg-white rounded-xl p-3 border border-olive-200 flex items-start gap-2 text-xs sm:text-sm text-slate-800">
                   <span class="w-5 h-5 rounded-full bg-olive-700 text-white flex items-center justify-center text-[11px] shrink-0 mt-0.5">✓</span>
                   <span>{{ doc }}</span>
                 </div>
@@ -397,9 +397,9 @@
       attribution: '&copy; OpenStreetMap &copy; CARTO'
     }).addTo(map);
     L.circle([lat, lng], {
-      color: '#9a3412',
-      fillColor: '#cc5224',
-      fillOpacity: 0.16,
+      color: '#005ca8',
+      fillColor: '#0078db',
+      fillOpacity: 0.14,
       radius: 650
     }).addTo(map);
     L.marker([lat, lng]).addTo(map).bindPopup({{ (plot.title ~ ' — ' ~ plot.locality) | tojson }}).openPopup();
