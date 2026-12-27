@@ -2,6 +2,10 @@
 
 **BhoomiMitra** is a full-stack Python (**FastAPI + Jinja2 + HTMX + Tailwind CSS + Leaflet + SQLite**) real estate platform focused on **Gaya, Bodh Gaya, and Bihar**, designed with a clean **99acres-inspired Trust Blue** interface.
 
+## Default Homepage Preview
+
+![BhoomiMitra Gaya & Bihar Default Homepage](docs/homepage.png)
+
 ## Key Features
 
 - **Gaya & Bihar Verified Plots & Corridor Map (`/plots`, `/plots/{id}`)**:
