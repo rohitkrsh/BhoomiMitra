@@ -1333,11 +1333,6 @@ class Database:
             rows = conn.execute(sql, params).fetchall()
             return [self._deserialize_guide(r) for r in rows if r is not None]  # type: ignore[misc]
 
-    def list_distinct_states(self) -> list[str]:
-        with self.connection() as conn:
-            rows = conn.execute("SELECT DISTINCT state FROM land_plots ORDER BY state ASC").fetchall()
-            return [str(r["state"]) for r in rows]
-
     def list_distinct_cities(self) -> list[str]:
         with self.connection() as conn:
             rows = conn.execute("SELECT DISTINCT city FROM land_plots ORDER BY city ASC").fetchall()
@@ -1353,7 +1348,6 @@ class Database:
             plots = int(conn.execute("SELECT COUNT(*) FROM land_plots").fetchone()[0])
             agents = int(conn.execute("SELECT COUNT(*) FROM agents").fetchone()[0])
             consultations = int(conn.execute("SELECT COUNT(*) FROM consultations").fetchone()[0])
-            states = int(conn.execute("SELECT COUNT(DISTINCT state) FROM land_plots").fetchone()[0])
             cities = int(conn.execute("SELECT COUNT(DISTINCT city) FROM land_plots").fetchone()[0])
             docs = int(conn.execute("SELECT COUNT(*) FROM document_analyses").fetchone()[0])
             submissions = int(conn.execute("SELECT COUNT(*) FROM land_submissions").fetchone()[0])
@@ -1361,7 +1355,6 @@ class Database:
             "total_plots": plots,
             "total_agents": agents,
             "total_consultations": consultations,
-            "total_states": states,
             "total_cities": cities,
             "total_doc_scans": docs,
             "total_submissions": submissions,

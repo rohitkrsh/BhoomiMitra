@@ -1,1 +1,1 @@
-"""BhoomiMitra — India Land Advisory & Verified Plot Discovery Platform."""
+"""BhoomiMitra — Gaya & Bihar Land Advisory & Verified Plot Platform."""

@@ -1,1 +1,1 @@
-"""Domain services for BhoomiMitra: AI Land Advisor and Indian land calculators."""
+"""Domain services for BhoomiMitra: Bihar AI Land Advisor, PDF analyzer, and Katha/Decimal calculators."""

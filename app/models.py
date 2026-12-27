@@ -1,12 +1,12 @@
 from __future__ import annotations
 
-from typing import Optional
+from typing import Literal, Optional
 from pydantic import BaseModel, Field
 
 
 class LandPlotCreate(BaseModel):
     title: str = Field(..., min_length=4, max_length=140)
-    state: str = Field(default="Bihar", min_length=2, max_length=60)
+    state: Literal["Bihar"] = "Bihar"
     city: str = Field(..., min_length=2, max_length=60)
     locality: str = Field(..., min_length=2, max_length=100)
     land_type: str = Field(..., min_length=2, max_length=50)
@@ -73,7 +73,7 @@ class LandSubmissionCreate(BaseModel):
     owner_email: str = Field(default="", max_length=120)
     seller_role: str = Field(default="Landowner", max_length=50)
     title: str = Field(..., min_length=4, max_length=140)
-    state: str = Field(default="Bihar", min_length=2, max_length=60)
+    state: Literal["Bihar"] = "Bihar"
     city: str = Field(..., min_length=2, max_length=60)
     locality: str = Field(..., min_length=2, max_length=100)
     land_type: str = Field(..., min_length=2, max_length=50)

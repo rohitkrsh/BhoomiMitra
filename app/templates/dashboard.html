@@ -79,7 +79,7 @@
           {% for c in consultations %}
             <div class="rounded-2xl border border-slate-200 p-4 bg-slate-50/60">
               <div class="flex items-center justify-between gap-2">
-                <span class="text-xs font-extrabold text-slate-900">{{ c.plot_title or (c.land_type ~ ' • ' ~ (c.preferred_city or 'India')) }}</span>
+                <span class="text-xs font-extrabold text-slate-900">{{ c.plot_title or (c.land_type ~ ' • ' ~ (c.preferred_city or 'Bihar')) }}</span>
                 <span class="text-[11px] font-bold px-2.5 py-0.5 rounded-full {% if c.status == 'Completed' %}bg-emerald-100 text-emerald-800{% elif c.status == 'Scheduled' %}bg-sky-100 text-sky-800{% else %}bg-amber-100 text-amber-800{% endif %}">{{ c.status }}</span>
               </div>
               <div class="text-xs text-slate-600 mt-1">Advisor: <strong>{{ c.agent_name or 'Regional Advisory Desk' }}</strong> • {{ c.budget_range }}</div>

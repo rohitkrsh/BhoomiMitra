@@ -451,7 +451,7 @@ async def partial_analyze_document(
     if document_file is not None and document_file.filename:
         filename = document_file.filename
         if not filename.lower().endswith((".pdf", ".txt")):
-            error_msg = "Please upload a .pdf or .txt land document (7/12, EC, Patta, Sale Deed, or NA Order)."
+            error_msg = "Please upload a .pdf or .txt Bihar land document (Jamabandi Register-II, Khatiyan, LPC, Registry EC, or Kewala)."
         else:
             raw_bytes = await document_file.read()
             if len(raw_bytes) > 10 * 1024 * 1024:
@@ -578,7 +578,7 @@ def post_land_submit(
             "owner_email": owner_email,
             "seller_role": seller_role,
             "title": title,
-            "state": state,
+            "state": "Bihar",
             "city": city,
             "locality": locality,
             "land_type": land_type,
@@ -740,7 +740,7 @@ def portal_create_plot(
     _get_db(request).create_plot(
         {
             "title": title.strip(),
-            "state": state.strip(),
+            "state": "Bihar",
             "city": city.strip(),
             "locality": locality.strip(),
             "land_type": land_type.strip(),

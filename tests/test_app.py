@@ -348,6 +348,24 @@ def test_99acres_filters_compare_emi_alerts_and_post_land(client: TestClient) ->
     assert subs_api["count"] >= 1
     assert any(s["owner_name"] == "Rakesh Kumar Sinha" for s in subs_api["items"])
 
+    # Non-Bihar state submissions are rejected (Bihar-only focus)
+    reject_resp = client.post(
+        "/api/land-submissions",
+        json={
+            "owner_name": "Test User",
+            "owner_phone": "+91 98000 00000",
+            "title": "Plot Outside Bihar",
+            "state": "Maharashtra",
+            "city": "Pune",
+            "locality": "Baner",
+            "land_type": "Residential Plot",
+            "area_sqft": 2000,
+            "area_display": "2,000 sq.ft",
+            "expected_price_inr": 5000000,
+        },
+    )
+    assert reject_resp.status_code == 422
+
     _login(client, "rajeshwar@bhoomimitra.in", "advisor123")
     portal_html = client.get("/portal").text
     assert "Rakesh Kumar Sinha" in portal_html

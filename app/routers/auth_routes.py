@@ -151,7 +151,7 @@ def register_submit(
         password_hash=hash_password(password),
         role=clean_role,
         city=city,
-        state=state,
+        state="Bihar",
     )
     token = generate_session_token()
     database.create_session(int(user["id"]), token, ttl_days=SESSION_TTL_DAYS)
@@ -235,7 +235,7 @@ def save_search_alert(
         }.items()
         if v and v.strip()
     }
-    region_label = city or state or "Gaya & Bihar"
+    region_label = city or "Gaya & Bihar"
     label_parts = [p for p in [region_label, land_type or "All Plots", f"≤ ₹{max_budget_lakhs}L" if max_budget_lakhs else "", facing and f"{facing}-facing", q] if p]
     label = " • ".join(label_parts)
     query_string = urlencode(params)
@@ -243,7 +243,7 @@ def save_search_alert(
         user_id=int(current_user["id"]),
         label=label,
         query_string=query_string,
-        state=city or state or "Bihar",
+        state="Bihar",
         land_type=land_type,
         max_budget_lakhs=max_budget_lakhs,
     )
